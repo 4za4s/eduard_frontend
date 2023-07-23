@@ -1,5 +1,6 @@
 # Week 1: Setting up Coding Environment
 
+0. Sort out organisation teams and access rights
 1. Purge Generator Code + Set up Basic folder structures
 2. Set up Jest Unit Testing Environment + rules
 3. Set up routing using appRouter
