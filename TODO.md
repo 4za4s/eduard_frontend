@@ -1,3 +1,7 @@
+# Overall Deliverables
+1. Finished Product
+2. At least 10 weekly meeting minutes
+
 # Week 1: Setting up Coding Environment
 
 0. Set up rally or JIRA
@@ -10,9 +14,10 @@
 7. Set up "Yarn commit" for cleaner commits
 8. Set up branching + branch protection rules
 9. Work on setting up Jenkins
-10. [Optional] Work on CI pipeline (Build + Running Unit tests)
-11. [Optional] Work on setting up AWS resources
-12. [Optional] Set up Cypress
+10. Plan Weekly meetings
+11. [Optional] Work on CI pipeline (Build + Running Unit tests)
+12. [Optional] Work on setting up AWS resources
+13. [Optional] Set up Cypress
 
 # Week 2: Building Components + Pages
 
