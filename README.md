@@ -2,10 +2,16 @@
 
 1. Request access to the repository and organisation and be assigned to the respective team
 2. Clone the project using "git clone git@github.com:FIT3162/eduard_frontend.git"
-3. Install NodeJS from https://nodejs.org/en, I am currently using 18.16.1 but anything in node 18 should be ok, run "node -v" to verify that node is installed properly
+3. Install NodeJS from https://nodejs.org/en, I am currently using 18.16.1 but anything in node 18 should be ok, run "node -v" to verify that node is installed properly, restart if it is installed properly but "node -v" doesn't work
 4. Install Yarn using "npm install yarn" optionally add "-g" flag if you want it installed globally, run "yarn -v" to confirm that it has been properly installed
 5. Install the required packages using "yarn" or "yarn install"
 6. Run "yarn start" to start the miniapp, you should be able to access it on localhost:3000, if there are complaints about unsafe access, follow this guide here https://stackoverflow.com/questions/50534200/
+
+# Recommanded Git Packages
+- prettier
+- git lens
+- git graph
+- git blame
 
 # Everything below here is generator README
 
