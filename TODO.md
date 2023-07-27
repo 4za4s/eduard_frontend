@@ -13,14 +13,13 @@
 5. Set up prettier and formatting
 6. Set up routing using appRouter
 7. Set up redux
-8. Set up "yarn commit" for cleaner commits
-9. Set up branching + branch protection rules
-10. Work on setting up Jenkins
-11. Plan Weekly meetings (tuesday afternoon 6pm)
-12. (Optional) Work on CI pipeline (Build + Running Unit tests)
-13. (Optional) Work on setting up AWS resources
-14. (Optional) Set up Cypress
-15. (Optional) Set up Jira integration
+8. Set up branching + branch protection rules
+9. Work on setting up Jenkins
+10. Plan Weekly meetings (tuesday afternoon 6pm)
+11. (Optional) Work on CI pipeline (Build + Running Unit tests)
+12. (Optional) Work on setting up AWS resources
+13. (Optional) Set up Cypress
+14. (Optional) Set up Jira integration
 
 develop <- feature/build <- us/whatever
 
