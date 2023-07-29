@@ -1,6 +1,9 @@
-import { render } from "@testing-library/react";
+import { ShallowWrapper, shallow } from "enzyme";
 import App from "./App";
 
-test("renders learn react link", () => {
-  render(<App />);
+describe("App.tsx", () => {
+  it("should render App", () => {
+    const wrapper: ShallowWrapper = shallow(<App />);
+    expect(wrapper).toHaveLength(1);
+  });
 });
