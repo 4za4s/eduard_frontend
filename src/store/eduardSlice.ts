@@ -1,23 +1,23 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { RootState } from ".";
+import { createSlice } from '@reduxjs/toolkit';
+import { RootState } from '.';
 
-const sliceName: string = "eduardSlice";
+const sliceName: string = 'eduardSlice';
 
 const initialState = {
-  test: 0
+    test: 0
 };
 
 export const eduardSlice = createSlice({
-  name: sliceName,
-  initialState,
-  reducers: {
-    setTest: (state, { payload }) => {
-      state.test = payload;
-    },
-    resetStore: () => {
-      return initialState;
+    name: sliceName,
+    initialState,
+    reducers: {
+        setTest: (state, { payload }) => {
+            state.test = payload;
+        },
+        resetStore: () => {
+            return initialState;
+        }
     }
-  }
 });
 
 export const getEduard = (state: RootState) => state.eduard;
