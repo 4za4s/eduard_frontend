@@ -39,12 +39,6 @@
         "format": "yarn eslint --fix && yarn prettier --write src/",
         "prepare": "husky install"
     },
-    "eslintConfig": {
-        "extends": [
-            "react-app",
-            "react-app/jest"
-        ]
-    },
     "browserslist": [
         ">0.2%",
         "not dead",
