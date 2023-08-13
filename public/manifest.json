@@ -21,6 +21,11 @@
             "src": "eduardicon.png",
             "type": "image/png",
             "sizes": "256x256"
+        },
+        {
+            "src": "whitecrumpledpaper2.jpg",
+            "type": "image/jpg",
+            "sizes": "3000x2000"
         }
     ],
     "start_url": ".",
