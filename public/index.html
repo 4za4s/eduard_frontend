@@ -22,11 +22,47 @@
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
         <style>
+            @import url('https://fonts.cdnfonts.com/css/helvetica-neue-5');
+
             body {
                 background-image: url('%PUBLIC_URL%/whitecrumpledpaper2.jpg');
                 background-repeat: no-repeat;
                 background-attachment: fixed;
                 background-size: cover;
+            }
+
+            .topnav {
+                background-color: #f5f5f5;
+                overflow: hidden;
+                margin: 0;
+                padding: 0;
+                border-radius: 10px;
+            }
+
+            .topnav a {
+                float: left;
+                color: black;
+                text-align: center;
+                padding: 14px 16px;
+                text-decoration: none;
+                font-size: 17px;
+                border-radius: 10px;
+                font-family: 'Helvetica Neue';
+                transition: 0.5s;
+                cursor: pointer;
+            }
+
+            .topnav a.user_management {
+                float: right;
+            }
+
+            .topnav a:hover {
+                background-color: #89cff0;
+                color: white;
+            }
+
+            .topnav a.active {
+                background-color: #007fff;
             }
         </style>
         <title>Eduard Online</title>

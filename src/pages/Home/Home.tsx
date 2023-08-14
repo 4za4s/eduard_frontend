@@ -9,6 +9,30 @@ export const Home: React.FC = (): React.JSX.Element => {
 
     return (
         <>
+            <div className="topnav">
+                <a
+                    type="button"
+                    onClick={() => {
+                        console.log('go to home page');
+                        navigate('/');
+                    }}
+                >
+                    Home
+                </a>
+                <a
+                    className="user_management"
+                    type="button"
+                    onClick={() => {
+                        console.log('go to login page');
+                        navigate('/login');
+                    }}
+                >
+                    Login
+                </a>
+                <a type="button" className="user_management">
+                    Account
+                </a>
+            </div>
             <Link to={'/login'}>test</Link>
             <h1>Home</h1>
             <div>
