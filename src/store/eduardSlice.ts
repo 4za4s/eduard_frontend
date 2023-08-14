@@ -3,7 +3,7 @@ import { RootState } from '.';
 
 const sliceName: string = 'eduardSlice';
 
-const initialState = {
+export const initialState = {
     test: 0
 };
 
