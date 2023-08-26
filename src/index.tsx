@@ -8,9 +8,9 @@ const App = () => {
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/map" element={<Map />} />
+                <Route path="/" element={<Map />} />
                 <Route path="/demo" element={<Map isDemo />} />
-                <Route path="*" element={<Navigate to="/demo" replace />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         </BrowserRouter>
     );
