@@ -9,9 +9,9 @@
 
 # Recommanded Git Packages
 
-- prettier
-- git graph
-- git blame
+-   prettier
+-   git graph
+-   git blame
 
 # Everything below here is generator README
 
@@ -51,3 +51,17 @@ See the section about [deployment](https://facebook.github.io/create-react-app/d
 You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
 
 To learn React, check out the [React documentation](https://reactjs.org/).
+
+## Mock server
+
+-   install the server using
+
+```
+npm install -g json-server
+```
+
+-   to run server
+
+```
+json-server --watch ${repo_path}/src/mock/data.json --routes ${repo_path}/src/mock/routes.json --port 8000
+```
