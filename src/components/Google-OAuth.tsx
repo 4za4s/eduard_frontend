@@ -2,7 +2,7 @@ import { GoogleLogin, GoogleLogout } from 'react-google-login';
 import './Auth-Modal.css';
 import { gapi } from 'gapi-script';
 import { useDispatch } from 'react-redux';
-import { setCreds } from '../store/eduardSlice';
+//import { setCreds } from '../store/eduardSlice';
 
 const clientId =
     '721080389797-d3rntcgpl29i3cbc5dej6ar5fa7kpkkm.apps.googleusercontent.com';
@@ -15,12 +15,12 @@ export const Login: React.FC = (): React.JSX.Element => {
 
         const { email, googleId } = res.profileObj;
 
-        dispatch(
-            setCreds({
-                email,
-                googleId
-            })
-        );
+        // dispatch(
+        //     setCreds({
+        //         email,
+        //         googleId
+        //     })
+        // );
     };
 
     const onFailure = (res: any) => {
