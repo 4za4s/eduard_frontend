@@ -52,7 +52,7 @@ You can learn more in the [Create React App documentation](https://facebook.gith
 
 To learn React, check out the [React documentation](https://reactjs.org/).
 
-## Mock server
+## Mock server (should no longer be needed)
 
 -   install the server using
 
@@ -63,5 +63,5 @@ npm install -g json-server
 -   to run server
 
 ```
-json-server --watch ${repo_path}/src/mock/data.json --routes ${repo_path}/src/mock/routes.json --port 8000
+json-server --watch ./src/mock/data.json --routes ./src/mock/routes.json --port 8000
 ```

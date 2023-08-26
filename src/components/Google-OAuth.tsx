@@ -1,0 +1,59 @@
+import { GoogleLogin, GoogleLogout } from 'react-google-login';
+import './Auth-Modal.css';
+import { gapi } from 'gapi-script';
+import { useDispatch } from 'react-redux';
+//import { setCreds } from '../store/eduardSlice';
+
+const clientId =
+    '721080389797-d3rntcgpl29i3cbc5dej6ar5fa7kpkkm.apps.googleusercontent.com';
+
+export const Login: React.FC = (): React.JSX.Element => {
+    const dispatch = useDispatch();
+
+    const onSuccess = (res: any) => {
+        console.log('[Login Success] currentUser:', res.profileObj);
+
+        const { email, googleId } = res.profileObj;
+
+        // dispatch(
+        //     setCreds({
+        //         email,
+        //         googleId
+        //     })
+        // );
+    };
+
+    const onFailure = (res: any) => {
+        console.log('[Login Failed] res:', res);
+    };
+
+    return (
+        <div id="signInButton">
+            <GoogleLogin
+                clientId={clientId}
+                buttonText="Sign in with Google"
+                onSuccess={onSuccess}
+                onFailure={onFailure}
+                cookiePolicy={'single_host_origin'}
+                isSignedIn={true}
+            />
+        </div>
+    );
+};
+
+export const Logout: React.FC = (): React.JSX.Element => {
+    const onSuccess = () => {
+        alert('Logout made successfully');
+        console.log('[Logout Success]:');
+    };
+
+    return (
+        <div id="signOutButton">
+            <GoogleLogout
+                clientId={clientId}
+                buttonText="Logout"
+                onLogoutSuccess={onSuccess}
+            />
+        </div>
+    );
+};

@@ -1,14 +1,22 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { getEduard, setTest } from '../../store/eduardSlice';
 import { useSelector, useDispatch } from 'react-redux';
+import { AuthModal, useModal } from '../../components/Auth-Modal';
+import { Logout } from '../../components/Google-OAuth';
 
 export const Home: React.FC = (): React.JSX.Element => {
     const { test } = useSelector(getEduard);
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { isOpen, toggle } = useModal();
+
+    function isLoggedIn() {
+        return document.cookie.includes('id_token');
+    }
 
     return (
         <>
+            {<AuthModal isOpen={isOpen} hide={toggle} />}
             <div className="topnav">
                 <a
                     type="button"
@@ -19,16 +27,21 @@ export const Home: React.FC = (): React.JSX.Element => {
                 >
                     Home
                 </a>
-                <a
-                    className="user_management"
-                    type="button"
-                    onClick={() => {
-                        console.log('go to login page');
-                        navigate('/login');
-                    }}
-                >
-                    Login
-                </a>
+                {isLoggedIn() ? (
+                    <a>
+                        <Logout />
+                    </a>
+                ) : (
+                    <a
+                        className="user_management"
+                        type="button"
+                        onClick={() => {
+                            toggle();
+                        }}
+                    >
+                        Login
+                    </a>
+                )}
                 <a type="button" className="user_management">
                     Account
                 </a>

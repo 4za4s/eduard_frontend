@@ -1,15 +1,15 @@
 import { shallow } from 'enzyme';
-import { Home } from './Home';
+import { Map } from './Map';
 
-describe('Home.tsx', () => {
+describe('Map.tsx', () => {
     let element;
-    it('should render Home page', () => {
-        element = shallow(<Home />);
+    it('should render Map page', () => {
+        element = shallow(<Map />);
         expect(element).toHaveLength(1);
     });
 
     it('should render with the correct text', () => {
-        element = shallow(<Home />);
+        element = shallow(<Map />);
         expect(element.text()).toEqual('Home');
     });
 });

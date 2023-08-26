@@ -4,7 +4,13 @@ import { RootState } from '.';
 const sliceName: string = 'eduardSlice';
 
 export const initialState = {
-    test: 0
+    test: 1,
+    defaultSettings: {
+        mock1: 1,
+        mock2: 1,
+        mock3: 1,
+        mock4: 1
+    }
 };
 
 export const eduardSlice = createSlice({
@@ -14,6 +20,9 @@ export const eduardSlice = createSlice({
         setTest: (state, { payload }) => {
             state.test = payload;
         },
+        setDefaultSettings: (state, { payload }) => {
+            state.defaultSettings = payload;
+        },
         resetStore: () => {
             return initialState;
         }
@@ -22,6 +31,6 @@ export const eduardSlice = createSlice({
 
 export const getEduard = (state: RootState) => state.eduard;
 
-export const { setTest, resetStore } = eduardSlice.actions;
+export const { setTest, setDefaultSettings, resetStore } = eduardSlice.actions;
 
 export default eduardSlice.reducer;

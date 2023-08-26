@@ -1,15 +1,16 @@
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { Map } from './pages';
 import { store } from './store';
 import { Provider } from 'react-redux';
+import { Map } from './pages';
 
 const App = () => {
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={<Map />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="/map" element={<Map />} />
+                <Route path="/demo" element={<Map isDemo />} />
+                <Route path="*" element={<Navigate to="/demo" replace />} />
             </Routes>
         </BrowserRouter>
     );
