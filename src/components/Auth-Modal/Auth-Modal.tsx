@@ -11,8 +11,8 @@ export const AuthModal: React.FC<ModalProps> = ({
 }: ModalProps) => {
     useEffect(() => {
         function start() {
-            gapi.client.init({
-                clientId: GoogleClientId,
+            gapi.auth2.getAuthInstance({
+                client_id: GoogleClientId,
                 scope: 'email'
             });
         }

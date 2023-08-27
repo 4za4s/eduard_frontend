@@ -1,13 +1,14 @@
 import { useNavigate } from 'react-router-dom';
 import { AppBar, Button, Toolbar, Typography } from '@mui/material';
 import { useGoogleLogout } from 'react-google-login';
+import { GoogleClientId } from '../../common/constants';
+
 export interface TopBarProps {
     setLoginModelOpen: any;
     setSettingModelOpen: any;
     setPurchaseModelOpen: any;
     isDemo: boolean;
     tokenAmount?: number;
-    clientId?: string;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -15,10 +16,17 @@ export const TopBar: React.FC<TopBarProps> = ({
     setSettingModelOpen,
     setPurchaseModelOpen,
     isDemo,
-    tokenAmount,
-    clientId = ''
+    tokenAmount
 }: TopBarProps): React.JSX.Element => {
-    const logOut = useGoogleLogout({ clientId });
+    const { signOut } = useGoogleLogout({
+        clientId: GoogleClientId,
+        onLogoutSuccess: () => {
+            console.log('[Logout Success]:');
+        },
+        onFailure: () => {
+            console.log('[Logout Failed]:');
+        }
+    });
     const navigate = useNavigate();
 
     return (
@@ -48,7 +56,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                         <Button
                             color="inherit"
                             onClick={() => {
-                                logOut;
+                                signOut();
                                 navigate('./demo');
                             }}
                         >

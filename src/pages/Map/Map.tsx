@@ -68,7 +68,6 @@ export const Map: React.FC<IMapProps> = ({
                 setPurchaseModelOpen={setPurchaseModelOpen}
                 isDemo={isDemo}
                 tokenAmount={tokenAmount}
-                clientId={googleId}
             />
             <div
                 style={{
@@ -78,7 +77,7 @@ export const Map: React.FC<IMapProps> = ({
             >
                 <EduardSideBar onSubmit={console.log('submit')} />
                 <main>
-                    {isDemo && <h1>DMEO</h1>}
+                    {isDemo && <h1>DEMO</h1>}
                     <p>PAGE CONTENT</p>
                 </main>
             </div>
