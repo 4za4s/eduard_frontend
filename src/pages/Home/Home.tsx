@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { getEduard, setTest } from '../../store/eduardSlice';
 import { useSelector, useDispatch } from 'react-redux';
 import { AuthModal, useModal } from '../../components/Auth-Modal';
-import { Logout } from '../../components/Google-OAuth';
+import { Logout } from '../../components/Google-OAuth/Google-OAuth';
 
 export const Home: React.FC = (): React.JSX.Element => {
     const { test } = useSelector(getEduard);

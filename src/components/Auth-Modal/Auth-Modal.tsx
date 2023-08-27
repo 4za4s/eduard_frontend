@@ -1,4 +1,4 @@
-import { Login, Logout } from './Google-OAuth';
+import { Login, Logout } from '../Google-OAuth';
 import React, { FunctionComponent, useState, useEffect } from 'react';
 import { gapi } from 'gapi-script';
 import GoogleLogin from 'react-google-login';
