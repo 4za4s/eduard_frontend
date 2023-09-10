@@ -1,4 +1,4 @@
-import { EduardSideBar, TopBar } from '../../components';
+import { EduardSideBar, TopBar, StripePayment } from '../../components';
 export interface IMapProps {
     isDemo?: boolean;
 }

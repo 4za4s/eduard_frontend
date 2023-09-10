@@ -26,6 +26,9 @@ export const TopBar: React.FC = (): React.JSX.Element => {
             <a type="button" className="user_management">
                 Account
             </a>
+            <a type="button" className="user_management">
+                Payment
+            </a>
         </div>
     );
 };
