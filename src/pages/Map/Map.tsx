@@ -1,4 +1,14 @@
-import { EduardSideBar, TopBar } from '../../components';
+import { useEffect, useState } from 'react';
+import {
+    AuthModal,
+    EduardSideBar,
+    PurchaseModal,
+    SettingModal,
+    TopBar
+} from '../../components';
+import { useSelector } from 'react-redux';
+import { getEduard } from '../../store/eduardSlice';
+import { useLocation, useRoutes } from 'react-router-dom';
 export interface IMapProps {
     isDemo?: boolean;
 }
@@ -14,9 +24,51 @@ export const Map: React.FC<IMapProps> = ({
      * If the credientials are correct, populate the page
      */
 
+    const [loginModelOpen, setLoginModelOpen] = useState(false);
+    const [settingModelOpen, setSettingModelOpen] = useState(false);
+    const [purchaseModelOpen, setPurchaseModelOpen] = useState(false);
+
+    const {
+        credential: { googleId },
+        userDetails: { tokenAmount, apiKey },
+        tokenPrice
+    } = useSelector(getEduard);
+
     return (
         <>
-            <TopBar />
+            {isDemo ? (
+                <AuthModal
+                    isOpen={loginModelOpen}
+                    hide={() => {
+                        setLoginModelOpen(false);
+                    }}
+                />
+            ) : (
+                <>
+                    <SettingModal
+                        isOpen={settingModelOpen}
+                        hide={() => {
+                            setSettingModelOpen(false);
+                        }}
+                        currentKey={apiKey}
+                    />
+                    <PurchaseModal
+                        isOpen={purchaseModelOpen}
+                        hide={() => {
+                            setPurchaseModelOpen(false);
+                        }}
+                        tokenPrice={tokenPrice}
+                    />
+                </>
+            )}
+
+            <TopBar
+                setLoginModelOpen={setLoginModelOpen}
+                setSettingModelOpen={setSettingModelOpen}
+                setPurchaseModelOpen={setPurchaseModelOpen}
+                isDemo={isDemo}
+                tokenAmount={tokenAmount}
+            />
             <div
                 style={{
                     display: 'flex',
@@ -25,7 +77,7 @@ export const Map: React.FC<IMapProps> = ({
             >
                 <EduardSideBar onSubmit={console.log('submit')} />
                 <main>
-                    {isDemo && <h1>DMEO</h1>}
+                    {isDemo && <h1>DEMO</h1>}
                     <p>PAGE CONTENT</p>
                 </main>
             </div>

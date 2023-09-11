@@ -4,24 +4,32 @@ import { RootState } from '.';
 const sliceName: string = 'eduardSlice';
 
 export const initialState = {
-    test: 1,
-    defaultSettings: {
-        mock1: 1,
-        mock2: 1,
-        mock3: 1,
-        mock4: 1
-    }
+    credential: {
+        email: undefined,
+        googleId: undefined
+    },
+    userDetails: {
+        tokenAmount: undefined,
+        apiKey: ''
+    },
+    tokenPrice: 0
 };
 
 export const eduardSlice = createSlice({
     name: sliceName,
     initialState,
     reducers: {
-        setTest: (state, { payload }) => {
-            state.test = payload;
+        setCredential: (state, { payload }) => {
+            state.credential = payload;
         },
-        setDefaultSettings: (state, { payload }) => {
-            state.defaultSettings = payload;
+        setUserDetails: (state, { payload }) => {
+            state.userDetails = payload;
+        },
+        setKey: (state, { payload }) => {
+            state.userDetails.apiKey = payload;
+        },
+        setTokenPrice: (state, { payload }) => {
+            state.tokenPrice = payload;
         },
         resetStore: () => {
             return initialState;
@@ -31,6 +39,12 @@ export const eduardSlice = createSlice({
 
 export const getEduard = (state: RootState) => state.eduard;
 
-export const { setTest, setDefaultSettings, resetStore } = eduardSlice.actions;
+export const {
+    setCredential,
+    setUserDetails,
+    setKey,
+    setTokenPrice,
+    resetStore
+} = eduardSlice.actions;
 
 export default eduardSlice.reducer;
