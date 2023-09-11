@@ -4,7 +4,7 @@ import {
     PaymentElement
 } from '@stripe/react-stripe-js';
 
-const CheckoutForm = () => {
+export const CheckoutForm = () => {
     const stripe = useStripe();
     const elements = useElements();
 
@@ -44,5 +44,3 @@ const CheckoutForm = () => {
         </form>
     );
 };
-
-export default CheckoutForm;
