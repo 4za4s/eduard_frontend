@@ -3,9 +3,7 @@ import './Google-OAuth.css';
 import { useDispatch } from 'react-redux';
 import { setUserDetails } from '../../store/eduardSlice';
 import { useNavigate } from 'react-router-dom';
-
-const clientId =
-    '721080389797-d3rntcgpl29i3cbc5dej6ar5fa7kpkkm.apps.googleusercontent.com';
+import { GoogleClientId } from '../../common/constants';
 
 export const Login: React.FC = (): React.JSX.Element => {
     const dispatch = useDispatch();
@@ -17,29 +15,25 @@ export const Login: React.FC = (): React.JSX.Element => {
 
         const requestOptions = {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json'
+                // 'Access-Control-Allow-Origin': '*',
+                // 'Access-Control-Allow-Methods': 'POST',
+                // 'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+            },
             body: JSON.stringify({ token: res.tokenId })
         };
 
-        const userData = await fetch(
-            'http://127.0.0.1:8000/api/api-login',
+        const response = await fetch(
+            'http://127.0.0.1:8000/api/api-login/',
             requestOptions
-        )
-            .then((response) => {
-                console.log(response);
-                if (response.ok) {
-                    return response.json();
-                }
-            })
-            .then((data) => {
-                return data;
-            });
+        );
 
-        console.log(userData);
+        let { token } = await response.json();
 
-        const {} = userData;
+        console.log(token);
 
-        dispatch(setUserDetails({}));
+        dispatch(setUserDetails({ token }));
 
         navigate('/map');
     };
@@ -51,7 +45,7 @@ export const Login: React.FC = (): React.JSX.Element => {
     return (
         <div id="signInButton">
             <GoogleLogin
-                clientId={clientId}
+                clientId={GoogleClientId}
                 buttonText="Sign in with Google"
                 onSuccess={onSuccess}
                 onFailure={onFailure}
@@ -77,7 +71,7 @@ export const Logout: React.FC = (): React.JSX.Element => {
     return (
         <div id="signOutButton">
             <GoogleLogout
-                clientId={clientId}
+                clientId={GoogleClientId}
                 buttonText="Logout"
                 onLogoutSuccess={onSuccess}
             />
