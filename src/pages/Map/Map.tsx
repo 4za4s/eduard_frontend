@@ -29,8 +29,7 @@ export const Map: React.FC<IMapProps> = ({
     const [purchaseModelOpen, setPurchaseModelOpen] = useState(false);
 
     const {
-        credential: { googleId },
-        userDetails: { tokenAmount, apiKey },
+        userDetails: { tokenAmount, OTapiKey },
         tokenPrice
     } = useSelector(getEduard);
 
@@ -50,7 +49,7 @@ export const Map: React.FC<IMapProps> = ({
                         hide={() => {
                             setSettingModelOpen(false);
                         }}
-                        currentKey={apiKey}
+                        currentKey={OTapiKey ? OTapiKey : ''}
                     />
                     <PurchaseModal
                         isOpen={purchaseModelOpen}

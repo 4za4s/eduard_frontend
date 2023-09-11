@@ -5,12 +5,11 @@ const sliceName: string = 'eduardSlice';
 
 export const initialState = {
     credential: {
-        email: undefined,
-        googleId: undefined
+        token: undefined
     },
     userDetails: {
         tokenAmount: undefined,
-        apiKey: ''
+        OTapiKey: undefined
     },
     tokenPrice: 0
 };
@@ -26,7 +25,7 @@ export const eduardSlice = createSlice({
             state.userDetails = payload;
         },
         setKey: (state, { payload }) => {
-            state.userDetails.apiKey = payload;
+            state.userDetails.OTapiKey = payload;
         },
         setTokenPrice: (state, { payload }) => {
             state.tokenPrice = payload;

@@ -1,11 +1,7 @@
 import { GoogleLogin, GoogleLogout } from 'react-google-login';
 import './Google-OAuth.css';
 import { useDispatch } from 'react-redux';
-import {
-    setCredential,
-    setTokenPrice,
-    setUserDetails
-} from '../../store/eduardSlice';
+import { setUserDetails } from '../../store/eduardSlice';
 import { useNavigate } from 'react-router-dom';
 
 const clientId =
@@ -16,20 +12,21 @@ export const Login: React.FC = (): React.JSX.Element => {
     const navigate = useNavigate();
 
     const onSuccess = async (res: any) => {
-        console.log('[Login Success] currentUser:', res.profileObj);
+        console.log('[Login Success]');
         console.log(res);
 
         const requestOptions = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: res.profileObj.email })
+            body: JSON.stringify({ token: res.tokenId })
         };
 
         const userData = await fetch(
-            'http://localhost:8000/api/api-login',
+            'http://127.0.0.1:8000/api/api-login',
             requestOptions
         )
             .then((response) => {
+                console.log(response);
                 if (response.ok) {
                     return response.json();
                 }
@@ -40,29 +37,15 @@ export const Login: React.FC = (): React.JSX.Element => {
 
         console.log(userData);
 
-        const { tokenCount, apiKey } = userData;
+        const {} = userData;
 
-        dispatch(setUserDetails({ tokenAmount: tokenCount, apiKey }));
-
-        const pricingData = await fetch('http://localhost:8000/tokenPrice')
-            .then((response) => {
-                if (response.ok) {
-                    return response.json();
-                }
-            })
-            .then((data) => {
-                return data;
-            });
-
-        const { price } = pricingData;
-
-        dispatch(setTokenPrice(price));
+        dispatch(setUserDetails({}));
 
         navigate('/map');
     };
 
     const onFailure = (res: any) => {
-        console.log('[Login Failed] res:', res);
+        console.log('[Login Failed]');
     };
 
     return (
@@ -80,9 +63,15 @@ export const Login: React.FC = (): React.JSX.Element => {
 };
 
 export const Logout: React.FC = (): React.JSX.Element => {
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+
     const onSuccess = () => {
-        alert('Logout made successfully');
-        console.log('[Logout Success]:');
+        console.log('[Logout Success]');
+        dispatch(
+            setUserDetails({ tokenAmount: undefined, OTapiKey: undefined })
+        );
+        navigate('/');
     };
 
     return (
