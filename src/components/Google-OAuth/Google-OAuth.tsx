@@ -17,12 +17,18 @@ export const Login: React.FC = (): React.JSX.Element => {
 
     const onSuccess = async (res: any) => {
         console.log('[Login Success] currentUser:', res.profileObj);
+        console.log(res);
 
-        const { email, googleId } = res.profileObj;
+        const requestOptions = {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: res.profileObj.email })
+        };
 
-        dispatch(setCredential({ email, googleId }));
-
-        const userData = await fetch('http://localhost:8000/userDetails')
+        const userData = await fetch(
+            'http://localhost:8000/api/api-login',
+            requestOptions
+        )
             .then((response) => {
                 if (response.ok) {
                     return response.json();
@@ -31,6 +37,8 @@ export const Login: React.FC = (): React.JSX.Element => {
             .then((data) => {
                 return data;
             });
+
+        console.log(userData);
 
         const { tokenCount, apiKey } = userData;
 
