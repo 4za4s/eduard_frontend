@@ -1,4 +1,6 @@
 {
-    "/profiles": "/profile",
-    "/maps": "/map"
+    "/userDetails": "/userDetails",
+    "/setOTKey": "/setOTKey",
+    "/maps": "/map",
+    "/tokenPrice": "/tokenPrice"
 }

@@ -11,7 +11,7 @@ export interface IEduardSideBarProp {
 }
 
 export const EduardSideBar: React.FC<IEduardSideBarProp> = ({
-    defaultSettings = initialState.defaultSettings,
+    defaultSettings = initialState,
     onSubmit
 }: IEduardSideBarProp): React.JSX.Element => {
     const [collapsed, setCollapsed] = React.useState(true);
