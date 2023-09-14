@@ -1,7 +1,7 @@
 import { GoogleLogin, GoogleLogout } from 'react-google-login';
 import './Google-OAuth.css';
 import { useDispatch } from 'react-redux';
-import { setUserDetails } from '../../store/eduardSlice';
+import { setCredential, setUserDetails } from '../../store/eduardSlice';
 import { useNavigate } from 'react-router-dom';
 import { GoogleClientId, api } from '../../common/constants';
 
@@ -15,7 +15,7 @@ export const Login: React.FC = (): React.JSX.Element => {
 
         let { token } = await api('api-login', { token: res.tokenId });
 
-        dispatch(setUserDetails({ token }));
+        dispatch(setCredential({ token }));
 
         navigate('/map');
     };
@@ -47,6 +47,8 @@ export const Logout: React.FC = (): React.JSX.Element => {
         dispatch(
             setUserDetails({ tokenAmount: undefined, OTapiKey: undefined })
         );
+        dispatch(setCredential({ token: undefined }));
+        api('api-logout');
         navigate('/');
     };
 
