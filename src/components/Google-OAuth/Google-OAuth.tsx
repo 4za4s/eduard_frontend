@@ -3,7 +3,7 @@ import './Google-OAuth.css';
 import { useDispatch } from 'react-redux';
 import { setUserDetails } from '../../store/eduardSlice';
 import { useNavigate } from 'react-router-dom';
-import { GoogleClientId } from '../../common/constants';
+import { GoogleClientId, api } from '../../common/constants';
 
 export const Login: React.FC = (): React.JSX.Element => {
     const dispatch = useDispatch();
@@ -13,25 +13,7 @@ export const Login: React.FC = (): React.JSX.Element => {
         console.log('[Login Success]');
         console.log(res);
 
-        const requestOptions = {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-                // 'Access-Control-Allow-Origin': '*',
-                // 'Access-Control-Allow-Methods': 'POST',
-                // 'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-            },
-            body: JSON.stringify({ token: res.tokenId })
-        };
-
-        const response = await fetch(
-            'http://127.0.0.1:8000/api/api-login/',
-            requestOptions
-        );
-
-        let { token } = await response.json();
-
-        console.log(token);
+        let { token } = await api('api-login', { token: res.tokenId });
 
         dispatch(setUserDetails({ token }));
 
