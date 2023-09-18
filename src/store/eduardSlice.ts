@@ -8,7 +8,7 @@ export const initialState = {
         token: undefined
     },
     userDetails: {
-        tokenAmount: undefined,
+        EduardCoin: undefined,
         OTapiKey: undefined
     },
     tokenPrice: 0

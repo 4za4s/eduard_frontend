@@ -39,7 +39,7 @@ export const Map: React.FC<IMapProps> = ({
     const [purchaseModelOpen, setPurchaseModelOpen] = useState(false);
 
     const {
-        userDetails: { tokenAmount, OTapiKey },
+        userDetails: { EduardCoin, OTapiKey },
         tokenPrice
     } = useSelector(getEduard);
 
@@ -76,7 +76,7 @@ export const Map: React.FC<IMapProps> = ({
                 setSettingModelOpen={setSettingModelOpen}
                 setPurchaseModelOpen={setPurchaseModelOpen}
                 isDemo={isDemo}
-                tokenAmount={tokenAmount}
+                EduardCoin={EduardCoin}
             />
             <div
                 style={{

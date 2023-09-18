@@ -45,7 +45,7 @@ export const Logout: React.FC = (): React.JSX.Element => {
     const onSuccess = () => {
         console.log('[Logout Success]');
         dispatch(
-            setUserDetails({ tokenAmount: undefined, OTapiKey: undefined })
+            setUserDetails({ EduardCoin: undefined, OTapiKey: undefined })
         );
         dispatch(setCredential({ token: undefined }));
         api('api-logout');

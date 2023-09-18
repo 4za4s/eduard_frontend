@@ -8,7 +8,7 @@ export interface TopBarProps {
     setSettingModelOpen: any;
     setPurchaseModelOpen: any;
     isDemo: boolean;
-    tokenAmount?: number;
+    EduardCoin?: number;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -16,7 +16,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     setSettingModelOpen,
     setPurchaseModelOpen,
     isDemo,
-    tokenAmount
+    EduardCoin
 }: TopBarProps): React.JSX.Element => {
     const { signOut } = useGoogleLogout({
         clientId: GoogleClientId,
@@ -39,7 +39,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                     component="div"
                     sx={{ flexGrow: 1 }}
                     children={
-                        isDemo ? 'Demo Account' : `Token Amount: ${tokenAmount}`
+                        isDemo ? 'Demo Account' : `Token Amount: ${EduardCoin}`
                     }
                 />
                 {isDemo ? (
