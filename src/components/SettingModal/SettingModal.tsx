@@ -40,6 +40,11 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         setOTKey(event.target.value);
                     }}
                 />
+                <p>
+                    <a href="https://opentopography.org/" target="_blank">
+                        OpenTopography
+                    </a>
+                </p>
                 <h1></h1>
                 <Button variant="contained" onClick={handleSave}>
                     Save Settings

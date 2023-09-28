@@ -6,9 +6,10 @@ import {
     SettingModal,
     TopBar
 } from '../../components';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { getEduard } from '../../store/eduardSlice';
-import { useLocation, useRoutes } from 'react-router-dom';
+import { useLocation, useNavigate, useRoutes } from 'react-router-dom';
+import { gapi } from 'gapi-script';
 export interface IMapProps {
     isDemo?: boolean;
 }
@@ -23,14 +24,22 @@ export const Map: React.FC<IMapProps> = ({
      * Send API to backend, if credientials are wrong, send to demo page
      * If the credientials are correct, populate the page
      */
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const token = useSelector(getEduard).credential.token;
+
+    useEffect(() => {
+        if (!isDemo && !token) {
+            navigate('/demo');
+        }
+    });
 
     const [loginModelOpen, setLoginModelOpen] = useState(false);
     const [settingModelOpen, setSettingModelOpen] = useState(false);
     const [purchaseModelOpen, setPurchaseModelOpen] = useState(false);
 
     const {
-        credential: { googleId },
-        userDetails: { tokenAmount, apiKey },
+        userDetails: { EduardCoin, OTapiKey },
         tokenPrice
     } = useSelector(getEduard);
 
@@ -50,7 +59,7 @@ export const Map: React.FC<IMapProps> = ({
                         hide={() => {
                             setSettingModelOpen(false);
                         }}
-                        currentKey={apiKey}
+                        currentKey={OTapiKey ? OTapiKey : ''}
                     />
                     <PurchaseModal
                         isOpen={purchaseModelOpen}
@@ -67,7 +76,7 @@ export const Map: React.FC<IMapProps> = ({
                 setSettingModelOpen={setSettingModelOpen}
                 setPurchaseModelOpen={setPurchaseModelOpen}
                 isDemo={isDemo}
-                tokenAmount={tokenAmount}
+                EduardCoin={EduardCoin}
             />
             <div
                 style={{

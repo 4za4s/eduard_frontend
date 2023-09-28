@@ -1,6 +1,6 @@
 {
     "map": {},
-    "userDetails": { "tokenCount": "1", "apiKey": "mock API KEY" },
+    "userDetails": { "tokenCount": "1", "OTapiKey": "mock API KEY" },
     "setOTKey": {},
     "tokenPrice": { "price": 100 }
 }
