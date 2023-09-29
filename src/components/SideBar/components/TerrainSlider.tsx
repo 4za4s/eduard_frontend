@@ -19,7 +19,17 @@ export const TerrainSlider: React.FC = (): React.JSX.Element => {
                     <OutlinedInput
                         value={range[0]}
                         size="small"
-                        onChange={(e: any) => {}}
+                        onChange={(e: any) => {
+                            const newValue: number = e.target.value;
+                            const [_, curHigh]: number[] = range;
+                            const newLow =
+                                newValue > 0
+                                    ? newValue < curHigh
+                                        ? newValue
+                                        : curHigh
+                                    : 0;
+                            setRange([newLow, curHigh]);
+                        }}
                         inputProps={{
                             step: 1,
                             min: 0,
@@ -46,7 +56,17 @@ export const TerrainSlider: React.FC = (): React.JSX.Element => {
                     <OutlinedInput
                         value={range[1]}
                         size="small"
-                        onChange={(e: any) => {}}
+                        onChange={(e: any) => {
+                            const newValue: number = e.target.value;
+                            const [curLow, _]: number[] = range;
+                            const newHigh =
+                                newValue < 100
+                                    ? newValue > curLow
+                                        ? newValue
+                                        : curLow
+                                    : 100;
+                            setRange([curLow, newHigh]);
+                        }}
                         inputProps={{
                             step: 1,
                             min: 0,
