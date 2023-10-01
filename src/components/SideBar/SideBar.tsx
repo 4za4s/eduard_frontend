@@ -16,6 +16,15 @@ import {
     IlluminationSlider
 } from './components';
 
+import { useSelector } from 'react-redux';
+import {
+    getEduard,
+    defaultMapDetails,
+    setMapDetails
+} from '../../store/eduardSlice';
+import { useEffect, useState } from 'react';
+import { map } from 'leaflet';
+
 export interface SideBarProps {
     sideBarOpen: boolean;
     selectedArea: any;
@@ -26,6 +35,15 @@ export const SideBar: React.FC<SideBarProps> = ({
     selectedArea
 }: SideBarProps): React.JSX.Element => {
     const drawerWidth: number = 300;
+    const [mapDetails, setDetails] = useState(
+        JSON.parse(localStorage.getItem('mapDetails') || 'null') ||
+            useSelector(getEduard).mapDetails
+    );
+
+    useEffect(() => {
+        setMapDetails(mapDetails);
+        localStorage.setItem('mapDetails', JSON.stringify(mapDetails));
+    });
 
     console.log(selectedArea);
 
@@ -56,7 +74,15 @@ export const SideBar: React.FC<SideBarProps> = ({
             >
                 <>
                     <ModelButtonGroup />
-                    <IlluminationSlider />
+                    <IlluminationSlider
+                        defaultValue={mapDetails.Illumination}
+                        onChange={(Illumination: number) => {
+                            setDetails({
+                                ...mapDetails,
+                                Illumination: Illumination
+                            });
+                        }}
+                    />
                 </>
                 <>
                     <Header
@@ -65,17 +91,35 @@ export const SideBar: React.FC<SideBarProps> = ({
                     />
                     <TextSlider
                         label={'Macro'}
-                        defaultValue={50}
+                        defaultValue={mapDetails.generalization.macro}
                         min={0}
                         max={100}
                         step={1}
+                        onChange={(macro) => {
+                            setDetails({
+                                ...mapDetails,
+                                generalization: {
+                                    ...mapDetails.generalization,
+                                    macro: macro
+                                }
+                            });
+                        }}
                     />
                     <TextSlider
                         label={'Micro'}
-                        defaultValue={5}
+                        defaultValue={mapDetails.generalization.micro}
                         min={0}
                         max={10}
                         step={1}
+                        onChange={(micro) => {
+                            setDetails({
+                                ...mapDetails,
+                                generalization: {
+                                    ...mapDetails.generalization,
+                                    macro: micro
+                                }
+                            });
+                        }}
                     />
                 </>
                 <>
@@ -85,10 +129,16 @@ export const SideBar: React.FC<SideBarProps> = ({
                     />
                     <NoTextSlider
                         label={'AerialPerspective'}
-                        defaultValue={50}
+                        defaultValue={mapDetails.aerial}
                         min={0}
                         max={100}
                         step={1}
+                        onChange={(aerial) => {
+                            setDetails({
+                                ...mapDetails,
+                                aerial: aerial
+                            });
+                        }}
                     />
                 </>
                 <>
@@ -98,10 +148,16 @@ export const SideBar: React.FC<SideBarProps> = ({
                     />
                     <NoTextSlider
                         label={'Contrast'}
-                        defaultValue={50}
+                        defaultValue={mapDetails.contrast}
                         min={0}
                         max={100}
                         step={1}
+                        onChange={(contrast) => {
+                            setDetails({
+                                ...mapDetails,
+                                contrast: contrast
+                            });
+                        }}
                     />
                 </>
                 <>
@@ -109,7 +165,15 @@ export const SideBar: React.FC<SideBarProps> = ({
                         title="Terrain Type"
                         link="https://eduard.earth/user_guide/en-US.lproj/index.html?Page26.html"
                     />
-                    <TerrainSlider />
+                    <TerrainSlider
+                        defaultValue={mapDetails.terrain}
+                        onChange={(terrain) => {
+                            setDetails({
+                                ...mapDetails,
+                                terrain: terrain
+                            });
+                        }}
+                    />
                 </>
                 <>
                     <Header
@@ -122,6 +186,15 @@ export const SideBar: React.FC<SideBarProps> = ({
                         min={0}
                         max={100}
                         step={1}
+                        onChange={(amount) => {
+                            setDetails({
+                                ...mapDetails,
+                                flat: {
+                                    ...mapDetails.flat,
+                                    amount: amount
+                                }
+                            });
+                        }}
                     />
                     <TextSlider
                         label={'Size'}
@@ -129,6 +202,15 @@ export const SideBar: React.FC<SideBarProps> = ({
                         min={0}
                         max={10}
                         step={1}
+                        onChange={(size) => {
+                            setDetails({
+                                ...mapDetails,
+                                flat: {
+                                    ...mapDetails.flat,
+                                    size: size
+                                }
+                            });
+                        }}
                     />
                 </>
                 <>
@@ -138,12 +220,14 @@ export const SideBar: React.FC<SideBarProps> = ({
                     {selectedArea ? (
                         <>
                             <Typography variant="body2" ml={3} mt={0.5}>
-                                {selectedArea._northEast.lat},
-                                {selectedArea._northEast.lng}
+                                {`Top Left: ${selectedArea._northEast.lat}`}
+                                <br />
+                                {`Top right: ${selectedArea._northEast.lng}`}
                             </Typography>
                             <Typography variant="body2" ml={3}>
-                                {selectedArea._southWest.lat},
-                                {selectedArea._southWest.lng}
+                                {`Bot Left: ${selectedArea._southWest.lat}`}
+                                <br />
+                                {`Bot right: ${selectedArea._southWest.lng}`}
                             </Typography>
                         </>
                     ) : (

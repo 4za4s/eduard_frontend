@@ -13,7 +13,23 @@ export const initialState = {
         EduardCoin: undefined,
         OT_apiKey: undefined
     },
-    coinPrice: 0
+    coinPrice: 0,
+
+    mapDetails: {
+        nnType: 1,
+        illumination: 0,
+        generalization: {
+            macro: 50,
+            micro: 5
+        },
+        aerial: 50,
+        contrast: 50,
+        terrain: [40, 60],
+        flat: {
+            ammount: 50,
+            size: 5
+        }
+    }
 };
 
 export const eduardSlice = createSlice({
@@ -32,6 +48,12 @@ export const eduardSlice = createSlice({
         setTokenPrice: (state, { payload }) => {
             state.coinPrice = payload;
         },
+        defaultMapDetails: (state) => {
+            state.mapDetails = initialState.mapDetails;
+        },
+        setMapDetails: (state, { payload }) => {
+            state.mapDetails = payload;
+        },
         resetStore: () => {
             return initialState;
         }
@@ -45,6 +67,8 @@ export const {
     setUserDetails,
     setKey,
     setTokenPrice,
+    defaultMapDetails,
+    setMapDetails,
     resetStore
 } = eduardSlice.actions;
 

@@ -8,10 +8,23 @@ import {
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import CircularSlider from '@fseehawer/react-circular-slider';
 import LightModeIcon from '@mui/icons-material/LightMode';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { on } from 'events';
 
-export const IlluminationSlider: React.FC = (): React.JSX.Element => {
+export interface IlluminationSliderProps {
+    defaultValue: number;
+    onChange: (input: number) => void;
+}
+
+export const IlluminationSlider: React.FC<IlluminationSliderProps> = ({
+    defaultValue,
+    onChange
+}): React.JSX.Element => {
     const [position, setPosition] = useState(0);
+
+    useEffect(() => {
+        onChange(position);
+    }, [position]);
 
     return (
         <Box width={240} alignSelf="center" marginTop={0.5} marginBottom={0.5}>

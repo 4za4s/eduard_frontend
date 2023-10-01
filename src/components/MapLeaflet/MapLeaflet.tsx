@@ -5,6 +5,7 @@ import { AreaSelect } from './AreaSelect';
 import 'leaflet-area-select';
 import { Alert, Dialog, DialogContent } from '@mui/material';
 import { useState } from 'react';
+import { ScaleControl } from 'react-leaflet';
 
 export interface MapLeafletProps {
     isGeographic: boolean;
@@ -56,6 +57,7 @@ export const MapLeaflet: React.FC<MapLeafletProps> = ({
                     setAlertOpen={setAlertOpen}
                     setSelectedArea={setSelectedArea}
                 />
+                <ScaleControl position="bottomleft" />
             </MapContainer>
         </>
     );

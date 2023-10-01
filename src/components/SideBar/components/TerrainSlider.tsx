@@ -1,10 +1,22 @@
 import { Box, Stack, Slider, OutlinedInput } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import TerrainIcon from '@mui/icons-material/Terrain';
 import WaterIcon from '@mui/icons-material/Water';
 
-export const TerrainSlider: React.FC = (): React.JSX.Element => {
-    const [range, setRange] = useState([40, 60]);
+export interface TerrainSlider {
+    defaultValue: number[];
+    onChange: (input: number[]) => void;
+}
+
+export const TerrainSlider: React.FC<TerrainSlider> = ({
+    defaultValue,
+    onChange
+}): React.JSX.Element => {
+    const [range, setRange] = useState(defaultValue);
+
+    useEffect(() => {
+        onChange(range);
+    }, [range]);
 
     return (
         <Box width={240} alignSelf="center" marginBottom={0.5}>

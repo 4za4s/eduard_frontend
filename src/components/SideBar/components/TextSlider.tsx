@@ -1,5 +1,5 @@
 import { Box, Stack, Typography, Slider, OutlinedInput } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export interface TextSliderProps {
     label: string;
@@ -7,6 +7,7 @@ export interface TextSliderProps {
     min: number;
     max: number;
     step: number;
+    onChange: (input: number) => void;
 }
 
 export const TextSlider: React.FC<TextSliderProps> = ({
@@ -14,9 +15,14 @@ export const TextSlider: React.FC<TextSliderProps> = ({
     defaultValue,
     min,
     max,
-    step
+    step,
+    onChange
 }: TextSliderProps): React.JSX.Element => {
     const [fieldValue, setFieldValue] = useState(defaultValue);
+
+    useEffect(() => {
+        onChange(fieldValue);
+    }, [fieldValue]);
 
     return (
         <Box width={240} alignSelf="center" marginBottom={0.5}>
