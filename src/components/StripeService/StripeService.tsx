@@ -104,7 +104,7 @@ const CheckoutForm = ({
             </Button>
 
             <Modal open={isModalOpen} onClose={() => setIsModalOpen(false)}>
-                <Box sx={Modalstyle}>
+                <Box sx={Modalstyle.Container}>
                     <div>
                         <div>Payment Amount: ${amount / 100}</div>
                         <div>
