@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import {
     AuthModal,
-    EduardSideBar,
+    SideBar,
     PurchaseModal,
     SettingModal,
-    TopBar
+    TopBar,
+    MapLeaflet
 } from '../../components';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { getEduard } from '../../store/eduardSlice';
-import { useLocation, useNavigate, useRoutes } from 'react-router-dom';
-import { gapi } from 'gapi-script';
+import { useNavigate } from 'react-router-dom';
+import { Toolbar } from '@mui/material';
 export interface IMapProps {
     isDemo?: boolean;
 }
@@ -17,14 +18,6 @@ export interface IMapProps {
 export const Map: React.FC<IMapProps> = ({
     isDemo = false
 }: IMapProps): React.JSX.Element => {
-    /**
-     * LOGIN LOGIC FROM MAP
-     * IF demo, render demo page with no accounts
-     * IF not demo, if creds are undefined, send to demo page
-     * Send API to backend, if credientials are wrong, send to demo page
-     * If the credientials are correct, populate the page
-     */
-    const dispatch = useDispatch();
     const navigate = useNavigate();
     const token = useSelector(getEduard).credential.token;
 
@@ -37,10 +30,12 @@ export const Map: React.FC<IMapProps> = ({
     const [loginModelOpen, setLoginModelOpen] = useState(false);
     const [settingModelOpen, setSettingModelOpen] = useState(false);
     const [purchaseModelOpen, setPurchaseModelOpen] = useState(false);
+    const [sideBarOpen, setSideBarOpen] = useState(false);
+    const [selectedArea, setSelectedArea] = useState(undefined);
 
     const {
-        userDetails: { EduardCoin, OTapiKey },
-        tokenPrice
+        userDetails: { EduardCoin, OT_apiKey },
+        coinPrice
     } = useSelector(getEduard);
 
     return (
@@ -59,14 +54,14 @@ export const Map: React.FC<IMapProps> = ({
                         hide={() => {
                             setSettingModelOpen(false);
                         }}
-                        currentKey={OTapiKey ? OTapiKey : ''}
+                        currentKey={OT_apiKey ? OT_apiKey : ''}
                     />
                     <PurchaseModal
                         isOpen={purchaseModelOpen}
                         hide={() => {
                             setPurchaseModelOpen(false);
                         }}
-                        tokenPrice={tokenPrice}
+                        coinPrice={coinPrice}
                     />
                 </>
             )}
@@ -75,21 +70,17 @@ export const Map: React.FC<IMapProps> = ({
                 setLoginModelOpen={setLoginModelOpen}
                 setSettingModelOpen={setSettingModelOpen}
                 setPurchaseModelOpen={setPurchaseModelOpen}
+                setSideBarOpen={setSideBarOpen}
+                isSideBarOpen={sideBarOpen}
                 isDemo={isDemo}
                 EduardCoin={EduardCoin}
             />
-            <div
-                style={{
-                    display: 'flex',
-                    direction: 'rtl'
-                }}
-            >
-                <EduardSideBar onSubmit={console.log('submit')} />
-                <main>
-                    {isDemo && <h1>DEMO</h1>}
-                    <p>PAGE CONTENT</p>
-                </main>
-            </div>
+            <SideBar sideBarOpen={sideBarOpen} selectedArea={selectedArea} />
+            <Toolbar />
+            <MapLeaflet
+                isGeographic={sideBarOpen}
+                setSelectedArea={setSelectedArea}
+            />
         </>
     );
 };

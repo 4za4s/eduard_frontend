@@ -11,11 +11,22 @@ export const Login: React.FC = (): React.JSX.Element => {
 
     const onSuccess = async (res: any) => {
         console.log('[Login Success]');
-        console.log(res);
 
-        let { token } = await api('api-login', { token: res.tokenId });
+        const { token } = await api('api-login/', 'POST', undefined, {
+            token: res.tokenId
+        });
 
-        dispatch(setCredential({ token }));
+        const { credits, ot_token } = await api('profile/', 'GET', token, {});
+
+        console.log(credits, ot_token);
+        dispatch(
+            setCredential({
+                Name: res.profileObj.name,
+                Image: res.profileObj.imageUrl,
+                token
+            })
+        );
+        dispatch(setUserDetails({ EduardCoin: credits, OT_apiKey: ot_token }));
 
         navigate('/map');
     };
@@ -45,7 +56,7 @@ export const Logout: React.FC = (): React.JSX.Element => {
     const onSuccess = () => {
         console.log('[Logout Success]');
         dispatch(
-            setUserDetails({ EduardCoin: undefined, OTapiKey: undefined })
+            setUserDetails({ EduardCoin: undefined, OT_apiKey: undefined })
         );
         dispatch(setCredential({ token: undefined }));
         api('api-logout');

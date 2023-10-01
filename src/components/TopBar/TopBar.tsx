@@ -1,12 +1,14 @@
 import { useNavigate } from 'react-router-dom';
 import { AppBar, Button, Toolbar, Typography } from '@mui/material';
 import { useGoogleLogout } from 'react-google-login';
-import { GoogleClientId } from '../../common/constants';
+import { GoogleClientId, api } from '../../common/constants';
 
 export interface TopBarProps {
     setLoginModelOpen: any;
     setSettingModelOpen: any;
     setPurchaseModelOpen: any;
+    setSideBarOpen: any;
+    isSideBarOpen: boolean;
     isDemo: boolean;
     EduardCoin?: number;
 }
@@ -15,6 +17,8 @@ export const TopBar: React.FC<TopBarProps> = ({
     setLoginModelOpen,
     setSettingModelOpen,
     setPurchaseModelOpen,
+    setSideBarOpen,
+    isSideBarOpen,
     isDemo,
     EduardCoin
 }: TopBarProps): React.JSX.Element => {
@@ -22,6 +26,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         clientId: GoogleClientId,
         onLogoutSuccess: () => {
             console.log('[Logout Success]:');
+            api('api-logout/', 'POST', undefined, {});
         },
         onFailure: () => {
             console.log('[Logout Failed]:');
@@ -30,7 +35,10 @@ export const TopBar: React.FC<TopBarProps> = ({
     const navigate = useNavigate();
 
     return (
-        <AppBar position="static">
+        <AppBar
+            position="fixed"
+            sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
+        >
             <Toolbar>
                 <img src="../../eduardicon.png" width="40" height="40" />
                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -80,6 +88,14 @@ export const TopBar: React.FC<TopBarProps> = ({
                         </Button>
                     </>
                 )}
+                <Button
+                    color="inherit"
+                    onClick={() => {
+                        setSideBarOpen(!isSideBarOpen);
+                    }}
+                >
+                    Edit
+                </Button>
             </Toolbar>
         </AppBar>
     );

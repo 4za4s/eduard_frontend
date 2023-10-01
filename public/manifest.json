@@ -23,6 +23,21 @@
             "sizes": "256x256"
         },
         {
+            "src": "large.png",
+            "type": "image/png",
+            "sizes": "100x100"
+        },
+        {
+            "src": "medium.png",
+            "type": "image/png",
+            "sizes": "100x100"
+        },
+        {
+            "src": "small.png",
+            "type": "image/png",
+            "sizes": "100x100"
+        },
+        {
             "src": "whitecrumpledpaper2.jpg",
             "type": "image/jpg",
             "sizes": "3000x2000"
