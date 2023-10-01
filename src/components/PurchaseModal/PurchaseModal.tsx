@@ -1,6 +1,8 @@
 import { Box, Button, Modal, TextField } from '@mui/material';
 import { Modalstyle } from '../../common/constants';
 import { useState } from 'react';
+import { StripePayment } from '../StripeService';
+
 export interface PurchaseModalProps {
     isOpen: boolean;
     hide: () => void;
@@ -14,7 +16,9 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
 }: PurchaseModalProps) => {
     const [tokenNum, setTokenNum] = useState('0');
 
-    const totalPrice = Number(tokenNum) * Number(coinPrice);
+    const calculateTotalPrice = (num: string) => {
+        return Number(num) * Number(coinPrice);
+    };
 
     return (
         <Modal open={isOpen} onClose={hide}>
@@ -29,21 +33,13 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                         setTokenNum(event.target.value);
                     }}
                 />
-                <h4>
-                    Purchasing {tokenNum} tokens would cost ${totalPrice}.
-                </h4>
-                <h4>Card Holder Name</h4>
-                <TextField />
-                <h4>Card Number</h4>
-                <TextField />
-                <h4>Expiry Date</h4>
-                <TextField />
-                <h4>CVV</h4>
-                <TextField />
                 <h6 />
-                <Button variant="contained" onClick={hide}>
-                    Purchase
-                </Button>
+                <div>
+                    <StripePayment
+                        tokenNum={tokenNum}
+                        calculateTotalPrice={calculateTotalPrice}
+                    />
+                </div>
             </Box>
         </Modal>
     );

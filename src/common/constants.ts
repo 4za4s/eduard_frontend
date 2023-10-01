@@ -50,3 +50,6 @@ export const api: Function = async (
 
     return response.json();
 };
+
+export const stripePublishableApiKey =
+    'pk_test_51Nom8LFp7jkXrIuBXfMJCRGTeaITqkLYCiEWNWXwjXnmHPf4hE3tzTj9zAl02srMrthpGmlCwn7WR243d2d4TChm00TqtnWOSS';
