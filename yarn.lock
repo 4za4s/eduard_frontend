@@ -7757,7 +7757,14 @@ launch-editor@^2.6.0:
     picocolors "^1.0.0"
     shell-quote "^1.7.3"
 
-leaflet@^1.9.4:
+leaflet-area-select@^1.0.5:
+  version "1.0.5"
+  resolved "https://registry.yarnpkg.com/leaflet-area-select/-/leaflet-area-select-1.0.5.tgz#78985f3fd1af8c5d154a2dc50825c44acd825eee"
+  integrity sha512-9xUK09gWEYn6ocooU2Ks2HGls6dH49ho14GirPlT6pUuZEG4/Uz73NKjRWgtrpR3BBqrYjU5H1zFVLUSopMhjw==
+  dependencies:
+    leaflet "^1.6.0"
+
+leaflet@^1.6.0, leaflet@^1.9.4:
   version "1.9.4"
   resolved "https://registry.yarnpkg.com/leaflet/-/leaflet-1.9.4.tgz#23fae724e282fa25745aff82ca4d394748db7d8d"
   integrity sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==

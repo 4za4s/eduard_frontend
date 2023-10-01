@@ -1,6 +1,8 @@
 import { MapContainer, TileLayer } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import Leaflet, { CRS } from 'leaflet';
+import AreaSelect from './AreaSelect';
+import 'leaflet-area-select';
 
 export interface MapLeafletProps {
     isGeographic: boolean;
@@ -28,6 +30,7 @@ export const MapLeaflet: React.FC<MapLeafletProps> = ({
             crs={crs}
         >
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+            <AreaSelect />
         </MapContainer>
     );
 };
