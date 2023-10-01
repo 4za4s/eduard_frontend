@@ -31,6 +31,7 @@ export const Map: React.FC<IMapProps> = ({
     const [settingModelOpen, setSettingModelOpen] = useState(false);
     const [purchaseModelOpen, setPurchaseModelOpen] = useState(false);
     const [sideBarOpen, setSideBarOpen] = useState(false);
+    const [selectedArea, setSelectedArea] = useState(undefined);
 
     const {
         userDetails: { EduardCoin, OT_apiKey },
@@ -74,9 +75,12 @@ export const Map: React.FC<IMapProps> = ({
                 isDemo={isDemo}
                 EduardCoin={EduardCoin}
             />
-            <SideBar sideBarOpen={sideBarOpen} />
+            <SideBar sideBarOpen={sideBarOpen} selectedArea={selectedArea} />
             <Toolbar />
-            <MapLeaflet isGeographic={sideBarOpen} />
+            <MapLeaflet
+                isGeographic={sideBarOpen}
+                setSelectedArea={setSelectedArea}
+            />
         </>
     );
 };

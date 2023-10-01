@@ -1,14 +1,9 @@
 import {
-    Box,
     Divider,
     Drawer,
-    Slider,
     Toolbar,
     Typography,
-    IconButton,
     Stack,
-    Input,
-    styled,
     Button
 } from '@mui/material';
 
@@ -23,12 +18,17 @@ import {
 
 export interface SideBarProps {
     sideBarOpen: boolean;
+    selectedArea: any;
 }
 
 export const SideBar: React.FC<SideBarProps> = ({
-    sideBarOpen
+    sideBarOpen,
+    selectedArea
 }: SideBarProps): React.JSX.Element => {
     const drawerWidth: number = 300;
+
+    console.log(selectedArea);
+
     return (
         <Drawer
             sx={{
@@ -133,8 +133,24 @@ export const SideBar: React.FC<SideBarProps> = ({
                 </>
                 <>
                     <Typography variant="body2" ml={2} mt={0.5}>
-                        Map Information
+                        Selected Area
                     </Typography>
+                    {selectedArea ? (
+                        <>
+                            <Typography variant="body2" ml={3} mt={0.5}>
+                                {selectedArea._northEast.lat},
+                                {selectedArea._northEast.lng}
+                            </Typography>
+                            <Typography variant="body2" ml={3}>
+                                {selectedArea._southWest.lat},
+                                {selectedArea._southWest.lng}
+                            </Typography>
+                        </>
+                    ) : (
+                        <Typography variant="body2" ml={3}>
+                            Please Select a Map Area
+                        </Typography>
+                    )}
                 </>
                 <Stack
                     direction="row"
