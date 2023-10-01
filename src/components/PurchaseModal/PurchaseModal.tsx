@@ -4,23 +4,23 @@ import { useState } from 'react';
 export interface PurchaseModalProps {
     isOpen: boolean;
     hide: () => void;
-    tokenPrice: number;
+    coinPrice: number;
 }
 
 export const PurchaseModal: React.FC<PurchaseModalProps> = ({
     isOpen,
     hide,
-    tokenPrice
+    coinPrice
 }: PurchaseModalProps) => {
     const [tokenNum, setTokenNum] = useState('0');
 
-    const totalPrice = Number(tokenNum) * Number(tokenPrice);
+    const totalPrice = Number(tokenNum) * Number(coinPrice);
 
     return (
         <Modal open={isOpen} onClose={hide}>
-            <Box sx={Modalstyle}>
+            <Box sx={Modalstyle.Container}>
                 <h2>Purchase Tokens below</h2>
-                <h3>Each Token Cost ${tokenPrice}.</h3>
+                <h3>Each Token Cost ${coinPrice}.</h3>
                 <h1></h1>
                 <h4>Select Number of tokens to purchase</h4>
                 <TextField

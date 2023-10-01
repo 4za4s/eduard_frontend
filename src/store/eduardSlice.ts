@@ -5,13 +5,15 @@ const sliceName: string = 'eduardSlice';
 
 export const initialState = {
     credential: {
+        Name: undefined,
+        Image: undefined,
         token: undefined
     },
     userDetails: {
         EduardCoin: undefined,
-        OTapiKey: undefined
+        OT_apiKey: undefined
     },
-    tokenPrice: 0
+    coinPrice: 0
 };
 
 export const eduardSlice = createSlice({
@@ -25,10 +27,10 @@ export const eduardSlice = createSlice({
             state.userDetails = payload;
         },
         setKey: (state, { payload }) => {
-            state.userDetails.OTapiKey = payload;
+            state.userDetails.OT_apiKey = payload;
         },
         setTokenPrice: (state, { payload }) => {
-            state.tokenPrice = payload;
+            state.coinPrice = payload;
         },
         resetStore: () => {
             return initialState;

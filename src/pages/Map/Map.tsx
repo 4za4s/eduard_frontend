@@ -39,8 +39,8 @@ export const Map: React.FC<IMapProps> = ({
     const [purchaseModelOpen, setPurchaseModelOpen] = useState(false);
 
     const {
-        userDetails: { EduardCoin, OTapiKey },
-        tokenPrice
+        userDetails: { EduardCoin, OT_apiKey },
+        coinPrice
     } = useSelector(getEduard);
 
     return (
@@ -59,14 +59,14 @@ export const Map: React.FC<IMapProps> = ({
                         hide={() => {
                             setSettingModelOpen(false);
                         }}
-                        currentKey={OTapiKey ? OTapiKey : ''}
+                        currentKey={OT_apiKey ? OT_apiKey : ''}
                     />
                     <PurchaseModal
                         isOpen={purchaseModelOpen}
                         hide={() => {
                             setPurchaseModelOpen(false);
                         }}
-                        tokenPrice={tokenPrice}
+                        coinPrice={coinPrice}
                     />
                 </>
             )}

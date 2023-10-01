@@ -1,8 +1,10 @@
 import { Box, Button, Modal, TextField } from '@mui/material';
 import { Modalstyle } from '../../common/constants';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { getEduard } from '../../store/eduardSlice';
 import { setKey } from '../../store/eduardSlice';
 import { useState } from 'react';
+import { api } from '../../common/constants';
 
 export interface SettingModalProps {
     isOpen: boolean;
@@ -16,26 +18,27 @@ export const SettingModal: React.FC<SettingModalProps> = ({
     currentKey
 }: SettingModalProps) => {
     const [oTkey, setOTKey] = useState(currentKey);
+    const token = useSelector(getEduard).credential.token;
+    const name = useSelector(getEduard).credential.Name;
     const dispatch = useDispatch();
 
     const handleSave = async () => {
         dispatch(setKey(oTkey));
-        await fetch('http://localhost:8000/setOTKey').then((response) => {
-            if (response.ok) {
-                hide();
-            }
-        });
+        api('add_ot_token/' + oTkey, 'POST', token, {});
     };
 
     return (
         <Modal open={isOpen} onClose={hide}>
-            <Box sx={Modalstyle}>
-                <h2>Configure your settings below</h2>
+            <Box sx={Modalstyle.Container}>
+                <h2 style={{ textAlign: 'center' }}>Settings</h2>
+                <p style={{ fontSize: 20 }}>
+                    <b>Account:</b> {name}
+                </p>
                 <h3>Open Topography API Key</h3>
                 <TextField
                     multiline
                     required
-                    defaultValue={currentKey}
+                    defaultValue={oTkey}
                     onChange={(event) => {
                         setOTKey(event.target.value);
                     }}

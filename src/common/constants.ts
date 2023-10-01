@@ -1,31 +1,50 @@
 export const Modalstyle = {
-    position: 'absolute' as 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: 'translate(-50%, -50%)',
-    width: 400,
-    bgcolor: 'background.paper',
-    boxShadow: 24,
-    p: 4
+    Container: {
+        position: 'absolute' as 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        width: 400,
+        minHeight: 400,
+        bgcolor: 'background.paper',
+        boxShadow: 24,
+        p: 2,
+        flex: 1,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center'
+    },
+    Center: {
+        textAlign: 'center'
+    }
 };
 
 export const GoogleClientId =
     '721080389797-d3rntcgpl29i3cbc5dej6ar5fa7kpkkm.apps.googleusercontent.com';
 
+/**
+ * @param location: string
+ * @param method: string
+ * @param token: string
+ * @param body: any
+ */
 export const api: Function = async (
     location: string,
-    body: any
+    method: string,
+    token: string,
+    body: { key: string; value: string }
 ): Promise<Response> => {
     const requestOptions = {
-        method: 'POST',
+        method: method,
         headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: 'Token ' + token })
         },
-        body: JSON.stringify(body)
+        ...(method == 'POST' && { body: JSON.stringify(body) })
     };
 
     const response = await fetch(
-        'http://127.0.0.1:8000/api/' + location + '/',
+        'http://127.0.0.1:8000/api/' + location,
         requestOptions
     );
 

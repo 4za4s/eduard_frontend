@@ -22,9 +22,11 @@ export const AuthModal: React.FC<ModalProps> = ({
 
     return (
         <Modal open={isOpen} onClose={hide}>
-            <Box sx={Modalstyle}>
-                <h2>Login using one of the methods below</h2>
-                <Login />
+            <Box sx={Modalstyle.Container}>
+                <div style={{ textAlign: 'center' }}>
+                    <h2>Login using one of the methods below</h2>
+                    <Login />
+                </div>
             </Box>
         </Modal>
     );

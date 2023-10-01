@@ -2,5 +2,5 @@
     "/userDetails": "/userDetails",
     "/setOTKey": "/setOTKey",
     "/maps": "/map",
-    "/tokenPrice": "/tokenPrice"
+    "/coinPrice": "/coinPrice"
 }
