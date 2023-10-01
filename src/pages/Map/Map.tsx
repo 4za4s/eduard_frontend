@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
     AuthModal,
-    EduardSideBar,
+    SideBar,
     PurchaseModal,
     SettingModal,
-    TopBar
+    TopBar,
+    MapLeaflet
 } from '../../components';
 import { useDispatch, useSelector } from 'react-redux';
 import { getEduard } from '../../store/eduardSlice';
@@ -37,6 +38,7 @@ export const Map: React.FC<IMapProps> = ({
     const [loginModelOpen, setLoginModelOpen] = useState(false);
     const [settingModelOpen, setSettingModelOpen] = useState(false);
     const [purchaseModelOpen, setPurchaseModelOpen] = useState(false);
+    const [sideBarOpen, setSideBarOpen] = useState(false);
 
     const {
         userDetails: { EduardCoin, OT_apiKey },
@@ -75,21 +77,12 @@ export const Map: React.FC<IMapProps> = ({
                 setLoginModelOpen={setLoginModelOpen}
                 setSettingModelOpen={setSettingModelOpen}
                 setPurchaseModelOpen={setPurchaseModelOpen}
+                setSideBarOpen={setSideBarOpen}
+                isSideBarOpen={sideBarOpen}
                 isDemo={isDemo}
                 EduardCoin={EduardCoin}
             />
-            <div
-                style={{
-                    display: 'flex',
-                    direction: 'rtl'
-                }}
-            >
-                <EduardSideBar onSubmit={console.log('submit')} />
-                <main>
-                    {isDemo && <h1>DEMO</h1>}
-                    <p>PAGE CONTENT</p>
-                </main>
-            </div>
+            <SideBar sideBarOpen={sideBarOpen} />
         </>
     );
 };
