@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { AppBar, Button, Toolbar, Typography } from '@mui/material';
 import { useGoogleLogout } from 'react-google-login';
-import { GoogleClientId } from '../../common/constants';
+import { GoogleClientId, api } from '../../common/constants';
 
 export interface TopBarProps {
     setLoginModelOpen: any;
@@ -26,6 +26,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         clientId: GoogleClientId,
         onLogoutSuccess: () => {
             console.log('[Logout Success]:');
+            api('api-logout/', 'POST', undefined, {});
         },
         onFailure: () => {
             console.log('[Logout Failed]:');
