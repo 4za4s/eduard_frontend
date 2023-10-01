@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { loadStripe, Stripe } from '@stripe/stripe-js';
-import { Elements, useStripe, useElements } from '@stripe/react-stripe-js';
+import {
+    Elements,
+    useStripe,
+    useElements,
+    CardElement
+} from '@stripe/react-stripe-js';
 import { Modalstyle, stripePublishableApiKey } from '../../common/constants';
 import { Modal, Box, Button } from '@mui/material';
 
@@ -30,7 +35,6 @@ const CheckoutForm = ({
     const fetchClientSecret = async () => {
         try {
             //const response = await api('create-payment-intent', { amount });
-
             const response = await fetch(
                 'http://localhost:8000/api/create-payment-intent/',
                 {
@@ -43,13 +47,9 @@ const CheckoutForm = ({
             );
 
             // Check if the response status code is 200
-            if (response.status === 200) {
+            if (response.ok) {
                 const data = await response.json();
                 setClientSecret(data.clientSecret);
-                console.log(
-                    'payment intent fetch successful',
-                    data.clientSecret
-                );
             } else {
                 console.error(
                     `Stripe API request failed with status code: ${response.status}`
@@ -61,8 +61,6 @@ const CheckoutForm = ({
         }
     };
 
-    //fetchClientSecret();
-
     const handlePayment = async () => {
         if (!stripe || !elements) {
             // Stripe.js has not loaded yet
@@ -70,36 +68,60 @@ const CheckoutForm = ({
         }
 
         try {
-            const result = await stripe.confirmCardPayment(clientSecret, {
-                payment_method: {
-                    card: elements.getElement('card')
-                }
-            });
+            await fetchClientSecret();
 
-            if (result.error) {
-                // Handle errors
+            console.log('check', clientSecret);
+
+            if (clientSecret) {
+                const result = await stripe.confirmCardPayment(clientSecret, {
+                    payment_method: {
+                        card: elements.getElement(CardElement) as any, // Use CardElement
+                        billing_details: {
+                            name: 'John Doe' // Replace with the cardholder's name
+                        }
+                    }
+                });
+
+                if (result.error) {
+                    // Handle errors
+                } else {
+                    // Payment successful
+                    setIsModalOpen(true);
+                }
             } else {
-                // Payment successful
+                console.error('clientSecret is empty', clientSecret);
             }
         } catch (error) {
-            // Handle errors
+            console.log('Error loading up card');
+            console.error(error);
         }
     };
 
     return (
         <div>
-            <button onClick={() => setIsModalOpen(true)}>Pay Now</button>
+            <Button color="inherit" onClick={() => setIsModalOpen(true)}>
+                Pay Now ${amount / 100}
+            </Button>
 
             <Modal open={isModalOpen} onClose={() => setIsModalOpen(false)}>
                 <Box sx={Modalstyle}>
                     <div>
-                        <div>Payment Amount: ${amount * 100}</div>
+                        <div>Payment Amount: ${amount / 100}</div>
                         <div>
+                            <label htmlFor="card-element">
+                                Credit or debit card
+                            </label>
+                            <div></div>
+                            <div></div>
                             <div id="card-element">
-                                {/* A Stripe Element will be inserted here. */}
+                                <CardElement />
                             </div>
                         </div>
-                        <button onClick={handlePayment}>Confirm Payment</button>
+                        <div>
+                            <Button onClick={handlePayment} disabled={!stripe}>
+                                Confirm Payment
+                            </Button>
+                        </div>
                     </div>
                 </Box>
             </Modal>
