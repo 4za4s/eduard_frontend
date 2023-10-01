@@ -55,7 +55,7 @@ export const IlluminationSlider: React.FC = (): React.JSX.Element => {
                 <IconButton
                     onClick={() => {
                         window.open(
-                            'https://docs.google.com/document/d/1D1Yr6j6CyiKDiTfUCBQNPL1uBgPKMtAVZ3EB7iP5ShU/edit#heading=h.lkqzx8rmobpr',
+                            'https://eduard.earth/user_guide/en-US.lproj/index.html?Page22.html',
                             '_blank'
                         );
                     }}

@@ -7,10 +7,10 @@ import {
     TopBar,
     MapLeaflet
 } from '../../components';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { getEduard } from '../../store/eduardSlice';
-import { useLocation, useNavigate, useRoutes } from 'react-router-dom';
-import { gapi } from 'gapi-script';
+import { useNavigate } from 'react-router-dom';
+import { Toolbar } from '@mui/material';
 export interface IMapProps {
     isDemo?: boolean;
 }
@@ -18,14 +18,6 @@ export interface IMapProps {
 export const Map: React.FC<IMapProps> = ({
     isDemo = false
 }: IMapProps): React.JSX.Element => {
-    /**
-     * LOGIN LOGIC FROM MAP
-     * IF demo, render demo page with no accounts
-     * IF not demo, if creds are undefined, send to demo page
-     * Send API to backend, if credientials are wrong, send to demo page
-     * If the credientials are correct, populate the page
-     */
-    const dispatch = useDispatch();
     const navigate = useNavigate();
     const token = useSelector(getEduard).credential.token;
 
@@ -83,6 +75,8 @@ export const Map: React.FC<IMapProps> = ({
                 EduardCoin={EduardCoin}
             />
             <SideBar sideBarOpen={sideBarOpen} />
+            <Toolbar />
+            <MapLeaflet isGeographic={sideBarOpen} />
         </>
     );
 };

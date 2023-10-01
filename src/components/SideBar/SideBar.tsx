@@ -61,7 +61,7 @@ export const SideBar: React.FC<SideBarProps> = ({
                 <>
                     <Header
                         title="Generalization"
-                        link="https://docs.google.com/document/d/1D1Yr6j6CyiKDiTfUCBQNPL1uBgPKMtAVZ3EB7iP5ShU/edit#heading=h.c85ohbjxo6zc"
+                        link="https://eduard.earth/user_guide/en-US.lproj/index.html?Page23.html"
                     />
                     <TextSlider
                         label={'Macro'}
@@ -81,7 +81,7 @@ export const SideBar: React.FC<SideBarProps> = ({
                 <>
                     <Header
                         title="Aerial Perspective"
-                        link="https://docs.google.com/document/d/1D1Yr6j6CyiKDiTfUCBQNPL1uBgPKMtAVZ3EB7iP5ShU/edit#heading=h.6oi5ahfc5ukx"
+                        link="https://eduard.earth/user_guide/en-US.lproj/index.html?Page24.html"
                     />
                     <NoTextSlider
                         label={'AerialPerspective'}
@@ -94,7 +94,7 @@ export const SideBar: React.FC<SideBarProps> = ({
                 <>
                     <Header
                         title="Contrast"
-                        link="https://docs.google.com/document/d/1D1Yr6j6CyiKDiTfUCBQNPL1uBgPKMtAVZ3EB7iP5ShU/edit#heading=h.44hsp03rduh8"
+                        link="https://eduard.earth/user_guide/en-US.lproj/index.html?Page30.html"
                     />
                     <NoTextSlider
                         label={'Contrast'}
@@ -107,14 +107,14 @@ export const SideBar: React.FC<SideBarProps> = ({
                 <>
                     <Header
                         title="Terrain Type"
-                        link="https://docs.google.com/document/d/1D1Yr6j6CyiKDiTfUCBQNPL1uBgPKMtAVZ3EB7iP5ShU/edit#heading=h.h43a96dz10os"
+                        link="https://eduard.earth/user_guide/en-US.lproj/index.html?Page26.html"
                     />
                     <TerrainSlider />
                 </>
                 <>
                     <Header
                         title="Flat Area Details"
-                        link="https://docs.google.com/document/d/1D1Yr6j6CyiKDiTfUCBQNPL1uBgPKMtAVZ3EB7iP5ShU/edit#heading=h.8o6xjfjjxtop"
+                        link="https://eduard.earth/user_guide/en-US.lproj/index.html?Page25.html"
                     />
                     <TextSlider
                         label={'Amount'}
@@ -132,14 +132,8 @@ export const SideBar: React.FC<SideBarProps> = ({
                     />
                 </>
                 <>
-                    <Typography variant="body2" ml={2} mt={0.5} gutterBottom>
+                    <Typography variant="body2" ml={2} mt={0.5}>
                         Map Information
-                    </Typography>
-                    <Typography variant="body2" ml={3} mt={0.25} gutterBottom>
-                        North-West Point:
-                    </Typography>
-                    <Typography variant="body2" ml={3} mt={0.25} gutterBottom>
-                        South-East Point:
                     </Typography>
                 </>
                 <Stack
