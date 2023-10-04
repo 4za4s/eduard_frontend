@@ -2,8 +2,7 @@ import { useEffect } from 'react';
 import { useMap } from 'react-leaflet';
 // import 'leaflet-area-select';
 
-const verifyArea = (bounds, isDemo) => {
-    if (isDemo) return false;
+const verifyArea = (bounds) => {
     const {
         _northEast: { lat: lat1, lng: lng1 },
         _southWest: { lat: lat2, lng: lng2 }
@@ -40,7 +39,12 @@ export const AreaSelect = ({ setAlertOpen, setSelectedArea, isDemo }) => {
         map.selectArea.enable();
 
         map.on('areaselected', (e) => {
-            if (verifyArea(e.bounds, isDemo)) {
+            console.log(isDemo);
+            if (isDemo) {
+                setAlertOpen(true);
+                return;
+            }
+            if (verifyArea(e.bounds)) {
                 if (curRec != null) {
                     curRec.remove(map);
                 }

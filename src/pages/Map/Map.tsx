@@ -71,19 +71,11 @@ export const Map: React.FC<IMapProps> = ({
             />
             <Toolbar />
             <div style={{ display: 'flex', flexFlow: 'column-wrap' }}>
-                {isDemo ? (
-                    <MapLeaflet
-                        isDemo={true}
-                        isGeographic={sideBarOpen}
-                        setSelectedArea={setSelectedArea}
-                    />
-                ) : (
-                    <MapLeaflet
-                        isDemo={false}
-                        isGeographic={sideBarOpen}
-                        setSelectedArea={setSelectedArea}
-                    />
-                )}
+                <MapLeaflet
+                    isDemo={isDemo}
+                    isGeographic={sideBarOpen}
+                    setSelectedArea={setSelectedArea}
+                />
                 <SideBar
                     sideBarOpen={sideBarOpen}
                     selectedArea={selectedArea}

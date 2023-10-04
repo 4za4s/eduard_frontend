@@ -65,11 +65,20 @@ export const MapLeaflet: React.FC<MapLeafletProps> = ({
                 crs={crs}
             >
                 <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                <AreaSelect
-                    isDemo={isDemo}
-                    setAlertOpen={setAlertOpen}
-                    setSelectedArea={setSelectedArea}
-                />
+                {isDemo ? (
+                    <AreaSelect
+                        isDemo={true}
+                        setAlertOpen={setAlertOpen}
+                        setSelectedArea={setSelectedArea}
+                    />
+                ) : (
+                    <AreaSelect
+                        isDemo={false}
+                        setAlertOpen={setAlertOpen}
+                        setSelectedArea={setSelectedArea}
+                    />
+                )}
+                ;
                 <ScaleControl position="bottomleft" />
             </MapContainer>
         </>
