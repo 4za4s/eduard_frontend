@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
     AuthModal,
     SideBar,
@@ -9,28 +9,21 @@ import {
 } from '../../components';
 import { useSelector } from 'react-redux';
 import { getEduard } from '../../store/eduardSlice';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { Toolbar } from '@mui/material';
 export interface IMapProps {
-    isDemo?: boolean;
+    isDemo: boolean;
 }
 
 export const Map: React.FC<IMapProps> = ({
-    isDemo = false
+    isDemo
 }: IMapProps): React.JSX.Element => {
-    const navigate = useNavigate();
     const token = useSelector(getEduard).credential.token;
-
-    useEffect(() => {
-        if (!isDemo && !token) {
-            navigate('/demo');
-        }
-    });
 
     const [loginModelOpen, setLoginModelOpen] = useState(false);
     const [settingModelOpen, setSettingModelOpen] = useState(false);
     const [purchaseModelOpen, setPurchaseModelOpen] = useState(false);
-    const [sideBarOpen, setSideBarOpen] = useState(false);
+    const [sideBarOpen, setSideBarOpen] = useState(true);
     const [selectedArea, setSelectedArea] = useState(undefined);
 
     const {
@@ -38,7 +31,9 @@ export const Map: React.FC<IMapProps> = ({
         coinPrice
     } = useSelector(getEduard);
 
-    return (
+    return !isDemo && !token ? (
+        <Navigate to="/demo" />
+    ) : (
         <>
             {isDemo ? (
                 <AuthModal
@@ -65,7 +60,6 @@ export const Map: React.FC<IMapProps> = ({
                     />
                 </>
             )}
-
             <TopBar
                 setLoginModelOpen={setLoginModelOpen}
                 setSettingModelOpen={setSettingModelOpen}
@@ -75,12 +69,26 @@ export const Map: React.FC<IMapProps> = ({
                 isDemo={isDemo}
                 EduardCoin={EduardCoin}
             />
-            <SideBar sideBarOpen={sideBarOpen} selectedArea={selectedArea} />
             <Toolbar />
-            <MapLeaflet
-                isGeographic={sideBarOpen}
-                setSelectedArea={setSelectedArea}
-            />
+            <div style={{ display: 'flex', flexFlow: 'column-wrap' }}>
+                {isDemo ? (
+                    <MapLeaflet
+                        isDemo={true}
+                        isGeographic={sideBarOpen}
+                        setSelectedArea={setSelectedArea}
+                    />
+                ) : (
+                    <MapLeaflet
+                        isDemo={false}
+                        isGeographic={sideBarOpen}
+                        setSelectedArea={setSelectedArea}
+                    />
+                )}
+                <SideBar
+                    sideBarOpen={sideBarOpen}
+                    selectedArea={selectedArea}
+                />
+            </div>
         </>
     );
 };

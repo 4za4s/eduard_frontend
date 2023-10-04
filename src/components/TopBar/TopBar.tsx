@@ -88,14 +88,14 @@ export const TopBar: React.FC<TopBarProps> = ({
                         </Button>
                     </>
                 )}
-                <Button
+                {/* <Button
                     color="inherit"
                     onClick={() => {
                         setSideBarOpen(!isSideBarOpen);
                     }}
                 >
                     Edit
-                </Button>
+                </Button> */}
             </Toolbar>
         </AppBar>
     );

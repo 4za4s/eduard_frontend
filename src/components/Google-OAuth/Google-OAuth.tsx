@@ -18,7 +18,6 @@ export const Login: React.FC = (): React.JSX.Element => {
 
         const { credits, ot_token } = await api('profile/', 'GET', token, {});
 
-        console.log(credits, ot_token);
         dispatch(
             setCredential({
                 Name: res.profileObj.name,

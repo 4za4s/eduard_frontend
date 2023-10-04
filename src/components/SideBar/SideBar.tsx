@@ -17,11 +17,7 @@ import {
 } from './components';
 
 import { useSelector } from 'react-redux';
-import {
-    getEduard,
-    defaultMapDetails,
-    setMapDetails
-} from '../../store/eduardSlice';
+import { getEduard, setMapDetails } from '../../store/eduardSlice';
 import { useEffect, useState } from 'react';
 import { map } from 'leaflet';
 
@@ -45,13 +41,11 @@ export const SideBar: React.FC<SideBarProps> = ({
         localStorage.setItem('mapDetails', JSON.stringify(mapDetails));
     });
 
-    console.log(selectedArea);
-
     return (
         <Drawer
             sx={{
                 width: drawerWidth,
-                flexShrink: 0,
+                flexShrink: 1,
                 [`& .MuiDrawer-paper`]: {
                     width: drawerWidth,
                     boxSizing: 'border-box'
@@ -116,7 +110,7 @@ export const SideBar: React.FC<SideBarProps> = ({
                                 ...mapDetails,
                                 generalization: {
                                     ...mapDetails.generalization,
-                                    macro: micro
+                                    micro: micro
                                 }
                             });
                         }}
@@ -182,7 +176,7 @@ export const SideBar: React.FC<SideBarProps> = ({
                     />
                     <TextSlider
                         label={'Amount'}
-                        defaultValue={50}
+                        defaultValue={mapDetails.flat.amount}
                         min={0}
                         max={100}
                         step={1}
@@ -198,7 +192,7 @@ export const SideBar: React.FC<SideBarProps> = ({
                     />
                     <TextSlider
                         label={'Size'}
-                        defaultValue={5}
+                        defaultValue={mapDetails.flat.size}
                         min={0}
                         max={10}
                         step={1}
@@ -220,19 +214,21 @@ export const SideBar: React.FC<SideBarProps> = ({
                     {selectedArea ? (
                         <>
                             <Typography variant="body2" ml={3} mt={0.5}>
-                                {`Top Left: ${selectedArea._northEast.lat}`}
+                                {`North: ${selectedArea._northEast.lat}`}
                                 <br />
-                                {`Top right: ${selectedArea._northEast.lng}`}
+                                {`East: ${selectedArea._northEast.lng}`}
                             </Typography>
                             <Typography variant="body2" ml={3}>
-                                {`Bot Left: ${selectedArea._southWest.lat}`}
+                                {`South: ${selectedArea._southWest.lat}`}
                                 <br />
-                                {`Bot right: ${selectedArea._southWest.lng}`}
+                                {`West: ${selectedArea._southWest.lng}`}
                             </Typography>
                         </>
                     ) : (
                         <Typography variant="body2" ml={3}>
                             Please Select a Map Area
+                            <br />
+                            (hold ctrl and drag click)
                         </Typography>
                     )}
                 </>
