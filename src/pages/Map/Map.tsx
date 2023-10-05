@@ -80,14 +80,24 @@ export const Map: React.FC<IMapProps> = ({
                 }}
             >
                 {reliefMap ? (
-                    <img
-                        src={reliefMap}
+                    <div
                         style={{
-                            margin: 'auto',
+                            flex: 1,
+                            display: 'flex',
+                            backgroundColor: 'lightgray',
                             height: '88vh',
-                            width: '100vh'
+                            justifyContent: 'center'
                         }}
-                    />
+                    >
+                        <img
+                            src={reliefMap}
+                            style={{
+                                marginLeft: 'auto',
+                                marginRight: 'auto',
+                                height: '88vh'
+                            }}
+                        />
+                    </div>
                 ) : (
                     <MapLeaflet
                         isDemo={isDemo}
