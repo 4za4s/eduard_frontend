@@ -10,8 +10,6 @@ export const Login: React.FC = (): React.JSX.Element => {
     const navigate = useNavigate();
 
     const onSuccess = async (res: any) => {
-        console.log('[Login Success]');
-
         const { token } = await api('api-login/', 'POST', undefined, {
             token: res.tokenId
         });
@@ -53,12 +51,11 @@ export const Logout: React.FC = (): React.JSX.Element => {
     const navigate = useNavigate();
 
     const onSuccess = () => {
-        console.log('[Logout Success]');
         dispatch(
             setUserDetails({ EduardCoin: undefined, OT_apiKey: undefined })
         );
         dispatch(setCredential({ token: undefined }));
-        api('api-logout');
+        api('api-logout/', 'POST', undefined, {});
         navigate('/');
     };
 

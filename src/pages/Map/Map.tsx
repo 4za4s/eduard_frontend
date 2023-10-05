@@ -19,6 +19,9 @@ export const Map: React.FC<IMapProps> = ({
     isDemo
 }: IMapProps): React.JSX.Element => {
     const token = useSelector(getEduard).credential.token;
+    const [reliefMap, setReliefMap] = useState(
+        useSelector(getEduard).reliefMap
+    );
 
     const [loginModelOpen, setLoginModelOpen] = useState(false);
     const [settingModelOpen, setSettingModelOpen] = useState(false);
@@ -70,15 +73,34 @@ export const Map: React.FC<IMapProps> = ({
                 EduardCoin={EduardCoin}
             />
             <Toolbar />
-            <div style={{ display: 'flex', flexFlow: 'column-wrap' }}>
-                <MapLeaflet
-                    isDemo={isDemo}
-                    isGeographic={sideBarOpen}
-                    setSelectedArea={setSelectedArea}
-                />
+            <div
+                style={{
+                    display: 'flex',
+                    flexFlow: 'column-wrap'
+                }}
+            >
+                {reliefMap ? (
+                    <img
+                        src={reliefMap}
+                        style={{
+                            margin: 'auto',
+                            height: '88vh',
+                            width: '100vh'
+                        }}
+                    />
+                ) : (
+                    <MapLeaflet
+                        isDemo={isDemo}
+                        isGeographic={sideBarOpen}
+                        setSelectedArea={setSelectedArea}
+                    />
+                )}
                 <SideBar
                     sideBarOpen={sideBarOpen}
                     selectedArea={selectedArea}
+                    addReliefMap={(reliefMap: string) => {
+                        setReliefMap(reliefMap);
+                    }}
                 />
             </div>
         </>

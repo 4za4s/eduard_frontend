@@ -17,18 +17,34 @@ import {
 } from './components';
 
 import { useSelector } from 'react-redux';
-import { getEduard, setMapDetails } from '../../store/eduardSlice';
+import {
+    getEduard,
+    setMapDetails,
+    setReliefMap
+} from '../../store/eduardSlice';
 import { useEffect, useState } from 'react';
-import { map } from 'leaflet';
+
+function generateMap(mapDetails: any, addReliefMap: any) {
+    console.log(mapDetails);
+    // api call to generate map, get link to relief map
+    setReliefMap(
+        'https://eduard.earth/gallery_gen/237c12af2e20404dd2b9b4f399c34848_fit.jpg'
+    );
+    addReliefMap(
+        'https://eduard.earth/gallery_gen/237c12af2e20404dd2b9b4f399c34848_fit.jpg'
+    );
+}
 
 export interface SideBarProps {
     sideBarOpen: boolean;
     selectedArea: any;
+    addReliefMap: (reliefMap: string) => void;
 }
 
 export const SideBar: React.FC<SideBarProps> = ({
     sideBarOpen,
-    selectedArea
+    selectedArea,
+    addReliefMap
 }: SideBarProps): React.JSX.Element => {
     const drawerWidth: number = 300;
     const [mapDetails, setDetails] = useState(
@@ -239,7 +255,12 @@ export const SideBar: React.FC<SideBarProps> = ({
                     spacing={1}
                     marginTop={1}
                 >
-                    <Button variant="outlined">Generate</Button>
+                    <Button
+                        variant="outlined"
+                        onClick={() => generateMap(mapDetails, addReliefMap)}
+                    >
+                        Generate
+                    </Button>
                     <Button variant="outlined">Download</Button>
                 </Stack>
             </Stack>
