@@ -21,7 +21,6 @@ const CheckoutForm = ({
     calculateTotalPrice
 }: StripePaymentProps) => {
     const stripe = useStripe();
-    const elements = useElements();
     const [amount, setAmount] = useState<number>(50); // Set your desired amount
     const [clientSecret, setClientSecret] = useState<string>('');
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -36,69 +35,33 @@ const CheckoutForm = ({
         }
     }, [tokenNum, calculateTotalPrice]);
 
-    // Fetch the PaymentIntent client secret from your backend
-    const fetchClientSecret = async () => {
-        try {
-            //const response = await api('create-payment-intent', { amount });
-            const response = await fetch(
-                'http://localhost:8000/api/create-payment-intent/',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ amount })
-                }
-            );
-
-            // Check if the response status code is 200
-            if (response.ok) {
-                const data = await response.json();
-                setClientSecret(data.clientSecret);
-            } else {
-                console.error(
-                    `Stripe API request failed with status code: ${response.status}`
-                );
-            }
-        } catch (error) {
-            console.log('payment intent fetch failed');
-            console.log(error);
-        }
-    };
-
-    const handlePayment = async () => {
-        if (!stripe || !elements) {
-            // Stripe.js has not loaded yet
+    const handleCheckout = async () => {
+        if (!stripe) {
             return;
         }
 
-        try {
-            await fetchClientSecret();
+        const quantity = tokenNum;
 
-            console.log('check', clientSecret);
-
-            if (clientSecret) {
-                const result = await stripe.confirmCardPayment(clientSecret, {
-                    payment_method: {
-                        card: elements.getElement(CardElement) as any, // Use CardElement
-                        billing_details: {
-                            name: 'John Doe' // Replace with the cardholder's name
-                        }
-                    }
-                });
-
-                if (result.error) {
-                    // Handle errors
-                } else {
-                    // Payment successful
-                    setIsModalOpen(true);
-                }
-            } else {
-                console.error('clientSecret is empty', clientSecret);
+        // Create a checkout session
+        const response = await fetch(
+            'http://localhost:8000/api/stripe-checkout/',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ quantity })
             }
-        } catch (error) {
-            console.log('Error loading up card');
-            console.error(error);
+        );
+
+        const session = await response.json();
+
+        const result = await stripe.redirectToCheckout({
+            sessionId: session.id
+        });
+
+        if (result.error) {
+            console.error(result.error.message);
         }
     };
 
@@ -118,17 +81,11 @@ const CheckoutForm = ({
                     <div>
                         <div>Payment Amount: ${amount / 100}</div>
                         <div>
-                            <label htmlFor="card-element">
-                                Credit or debit card
-                            </label>
-                            <div></div>
-                            <div></div>
-                            <div id="card-element">
-                                <CardElement />
-                            </div>
-                        </div>
-                        <div>
-                            <Button onClick={handlePayment} disabled={!stripe}>
+                            <Button
+                                variant="contained"
+                                onClick={handleCheckout}
+                                disabled={!stripe}
+                            >
                                 Confirm Payment
                             </Button>
                         </div>
