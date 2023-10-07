@@ -1,8 +1,7 @@
-body {
+div.payment_text {
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #242d60;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
         'Helvetica Neue', 'Ubuntu', sans-serif;
     height: 100vh;
@@ -10,51 +9,25 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
-section {
-    background: #ffffff;
-    display: flex;
-    flex-direction: column;
-    width: 400px;
-    height: 112px;
-    border-radius: 6px;
-    justify-content: space-between;
-}
-.product {
-    display: flex;
-}
-.description {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-p {
+
+div.payment_text {
     font-style: normal;
     font-weight: 500;
-    font-size: 14px;
+    font-size: 20px;
     line-height: 20px;
     letter-spacing: -0.154px;
     color: #242d60;
     height: 100%;
     width: 100%;
-    padding: 0 20px;
+    padding: 50px;
     display: flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
 }
-img {
-    border-radius: 6px;
-    margin: 10px;
-    width: 54px;
-    height: 57px;
-}
-h3,
-h5 {
-    font-style: normal;
-    font-weight: 500;
-    font-size: 14px;
-    line-height: 20px;
-    letter-spacing: -0.154px;
-    color: #242d60;
-    margin: 0;
+
+div.payment_button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }

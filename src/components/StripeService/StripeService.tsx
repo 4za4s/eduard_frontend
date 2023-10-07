@@ -8,6 +8,7 @@ import {
 } from '@stripe/react-stripe-js';
 import { Modalstyle, stripePublishableApiKey } from '../../common/constants';
 import { Modal, Box, Button } from '@mui/material';
+import './StripeService.css';
 
 const stripePromise = loadStripe(stripePublishableApiKey);
 
@@ -77,10 +78,17 @@ const CheckoutForm = ({
             {errorMessage && <div className="error">{errorMessage}</div>}
 
             <Modal open={isModalOpen} onClose={() => setIsModalOpen(false)}>
-                <Box sx={Modalstyle.Container}>
+                <Box
+                    sx={Modalstyle.Container}
+                    justifyContent="center"
+                    display="flex"
+                    alignItems="center"
+                >
                     <div>
-                        <div>Payment Amount: ${amount / 100}</div>
-                        <div>
+                        <div className="payment_text">
+                            Payment Amount: ${amount / 100}
+                        </div>
+                        <div className="payment_button">
                             <Button
                                 variant="contained"
                                 onClick={handleCheckout}
