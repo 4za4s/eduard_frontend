@@ -2,6 +2,7 @@ import { Box, Button, Modal, TextField } from '@mui/material';
 import { Modalstyle } from '../../common/constants';
 import { useState } from 'react';
 import { StripePayment } from '../StripeService';
+import './PurchaseModal.css';
 
 export interface PurchaseModalProps {
     isOpen: boolean;
@@ -22,11 +23,12 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
 
     return (
         <Modal open={isOpen} onClose={hide}>
-            <Box sx={Modalstyle.Container}>
-                <h2>Purchase Tokens below</h2>
-                <h3>Each Token Cost ${coinPrice}.</h3>
-                <h1></h1>
-                <h4>Select Number of tokens to purchase</h4>
+            <Box sx={Modalstyle.Container} className="payment_modal">
+                <h2 className="payment_text">Purchase Tokens below</h2>
+                <h3 className="payment_text">Each Token Cost ${coinPrice}.</h3>
+                <h4 className="payment_text">
+                    Select Number of tokens to purchase
+                </h4>
                 <TextField
                     required
                     onChange={(event) => {

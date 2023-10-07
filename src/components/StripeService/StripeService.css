@@ -31,3 +31,7 @@ div.payment_button {
     align-items: center;
     justify-content: center;
 }
+
+.payment_modal {
+    border-radius: 20px;
+}
