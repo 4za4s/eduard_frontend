@@ -106,7 +106,7 @@ const CheckoutForm = ({
         <div>
             <Button
                 variant="contained"
-                disabled={!!errorMessage}
+                disabled={!!errorMessage || !amount}
                 onClick={() => setIsModalOpen(true)}
             >
                 Pay Now ${amount / 100}
