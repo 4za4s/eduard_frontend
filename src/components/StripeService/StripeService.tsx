@@ -9,6 +9,8 @@ import {
 import { Modalstyle, stripePublishableApiKey } from '../../common/constants';
 import { Modal, Box, Button } from '@mui/material';
 import './StripeService.css';
+import { getEduard, setUserDetails } from '../../store/eduardSlice';
+import { useSelector, useDispatch } from 'react-redux';
 
 const stripePromise = loadStripe(stripePublishableApiKey);
 
@@ -22,6 +24,7 @@ const CheckoutForm = ({
     calculateTotalPrice
 }: StripePaymentProps) => {
     const stripe = useStripe();
+    const dispatch = useDispatch();
     const [amount, setAmount] = useState<number>(50); // Set your desired amount
     const [clientSecret, setClientSecret] = useState<string>('');
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -63,6 +66,28 @@ const CheckoutForm = ({
 
         if (result.error) {
             console.error(result.error.message);
+        } else {
+            const ot_token = useSelector(getEduard).userDetails.OT_apiKey;
+
+            const user_response = await fetch(
+                'http://localhost:8000/api/profile/',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                }
+            );
+
+            const user_data = await user_response.json();
+            console.log('credits', user_data.credits);
+            dispatch(
+                setUserDetails({
+                    EduardCoin: user_data.credits,
+                    OT_apiKey: ot_token
+                })
+            );
         }
     };
 
@@ -83,6 +108,7 @@ const CheckoutForm = ({
                     justifyContent="center"
                     display="flex"
                     alignItems="center"
+                    className="payment_modal"
                 >
                     <div>
                         <div className="payment_text">
@@ -108,7 +134,6 @@ export const StripePayment = ({
     tokenNum,
     calculateTotalPrice
 }: StripePaymentProps) => {
-    console.log('lol');
     return (
         <Elements stripe={stripePromise}>
             <CheckoutForm
