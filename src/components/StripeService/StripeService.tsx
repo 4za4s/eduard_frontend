@@ -25,10 +25,15 @@ const CheckoutForm = ({
     const [amount, setAmount] = useState<number>(50); // Set your desired amount
     const [clientSecret, setClientSecret] = useState<string>('');
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+    const [errorMessage, setErrorMessage] = useState<string>('');
 
     useEffect(() => {
-        // Calculate the amount whenever tokenNum changes
-        setAmount(calculateTotalPrice(tokenNum) * 100);
+        if (isNaN(calculateTotalPrice(tokenNum))) {
+            setErrorMessage('Please enter a valid number.');
+        } else {
+            setAmount(calculateTotalPrice(tokenNum) * 100);
+            setErrorMessage('');
+        }
     }, [tokenNum, calculateTotalPrice]);
 
     // Fetch the PaymentIntent client secret from your backend
@@ -99,9 +104,14 @@ const CheckoutForm = ({
 
     return (
         <div>
-            <Button color="inherit" onClick={() => setIsModalOpen(true)}>
+            <Button
+                variant="contained"
+                disabled={!!errorMessage}
+                onClick={() => setIsModalOpen(true)}
+            >
                 Pay Now ${amount / 100}
             </Button>
+            {errorMessage && <div className="error">{errorMessage}</div>}
 
             <Modal open={isModalOpen} onClose={() => setIsModalOpen(false)}>
                 <Box sx={Modalstyle.Container}>
