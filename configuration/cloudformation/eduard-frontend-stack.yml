@@ -57,6 +57,10 @@ Parameters:
         Description: Eduard file name
         Type: String
         Default: 'eduard_frontend.zip'
+    Route53Backend:
+        Description: Route 53 hosted zone name
+        Type: String
+        Default: 'eduard-backend.eduard-online.com'
 
 Resources:
     EduardRole:
@@ -442,7 +446,7 @@ Resources:
 
                     cd eduard_frontend/
 
-                    sed -i 's/127.0.0.1/${Route53HostedZoneName}/g' src/common/constants.ts
+                    sed -i 's/127.0.0.1/${Route53Backend}/g' src/common/constants.ts
 
                     yarn install
                     exit_if_error $? "yarn install failed"
