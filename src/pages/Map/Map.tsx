@@ -7,10 +7,11 @@ import {
     TopBar,
     MapLeaflet
 } from '../../components';
-import { useSelector } from 'react-redux';
-import { getEduard } from '../../store/eduardSlice';
+import { useSelector, useDispatch } from 'react-redux';
+import { getEduard, setTokenPrice } from '../../store/eduardSlice';
 import { Navigate } from 'react-router-dom';
 import { Toolbar } from '@mui/material';
+import { api } from '../../common/constants';
 export interface IMapProps {
     isDemo: boolean;
 }
@@ -18,10 +19,19 @@ export interface IMapProps {
 export const Map: React.FC<IMapProps> = ({
     isDemo
 }: IMapProps): React.JSX.Element => {
+    const dispatch = useDispatch();
     const token = useSelector(getEduard).credential.token;
     const [reliefMap, setReliefMap] = useState(
         useSelector(getEduard).reliefMap
     );
+
+    const setCoinPrice = async () => {
+        const price_data = await api('token_price/', 'GET', undefined, {});
+        const price = price_data.price / 100;
+        dispatch(setTokenPrice(price));
+    };
+
+    setCoinPrice();
 
     const [loginModelOpen, setLoginModelOpen] = useState(false);
     const [settingModelOpen, setSettingModelOpen] = useState(false);
