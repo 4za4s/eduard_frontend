@@ -221,7 +221,7 @@ Resources:
             BlockDeviceMappings:
                 - DeviceName: /dev/xvda
                   Ebs:
-                      VolumeSize: '8'
+                      VolumeSize: '30'
                       VolumeType: gp2
             IamInstanceProfile: !Ref EduardInstanceProfile
             UserData:
