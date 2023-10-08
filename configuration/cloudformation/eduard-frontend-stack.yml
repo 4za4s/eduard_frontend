@@ -414,20 +414,19 @@ Resources:
                     EDUARD_STARTUP="${!EDUARD_DOWNLOAD_PATH}/eduard_startup.sh"
                     cat > ${!EDUARD_STARTUP} <<EOF
                     cd ${EduardHome}/eduard_frontend
-                    yarn start
+                    yarn start --host 0.0.0.0 --port 3000
                     EOF
 
                     EDUARD_SERVICE="/etc/systemd/system/eduard.service"
                     cat > ${!EDUARD_SERVICE} <<EOF
                     [Unit]
                     Description=Eduard Service
-                    After=network.target
 
                     [Service]
-                    Type=simple
                     User=root
                     ExecStart=/usr/bin/bash ${!EDUARD_STARTUP}
-                    Restart=on-abort
+                    Restart=always
+                    Environment=NODE_ENV=production
 
                     [Install]
                     WantedBy=multi-user.target
