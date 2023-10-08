@@ -267,6 +267,8 @@ Resources:
 
                     echo "------------------------ prerequisites ------------------------"
 
+                    mkdir -p "${EduardHome}"
+
                     export LINUX_USERS="root,ubuntu,eduard"
 
                     #Anupa
