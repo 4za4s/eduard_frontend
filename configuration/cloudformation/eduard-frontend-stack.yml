@@ -53,6 +53,10 @@ Parameters:
         Description: Route 53 hosted zone id
         Type: String
         Default: 'Z088582012DG84CUH9EJS'
+    EduardFile:
+        Description: Eduard file name
+        Type: String
+        Default: 'eduard_frontend.zip'
 
 Resources:
     EduardRole:
@@ -192,7 +196,7 @@ Resources:
                 Timeout: PT20M
         UpdatePolicy:
             AutoScalingRollingUpdate:
-                MinInstancesInService: '0'
+                MinInstancesInService: '1'
                 MaxBatchSize: '1'
                 PauseTime: PT20M
                 WaitOnResourceSignals: 'true'
@@ -394,6 +398,57 @@ Resources:
 
                     export EDUARD_HOME=${EduardHome}
                     add_line_to_user_file "${!LINUX_USERS}" ".bash_profile" "export EDUARD_HOME=${EduardHome}"
+
+                    echo "------------------- install eduard ---------------"
+                    S3_URL="s3://eduard-resources/${EduardFile}"
+
+                    EDUARD_DOWNLOAD_PATH="/usr/lib/eduard"
+                    mkdir -p "${!EDUARD_DOWNLOAD_PATH}"
+
+                    EDUARD_STARTUP="${!EDUARD_DOWNLOAD_PATH}/eduard_startup.sh"
+                    cat > ${!EDUARD_STARTUP} <<EOF
+                    cd ${EduardHome}/eduard_frontend
+                    yarn start
+                    EOF
+
+                    EDUARD_SERVICE="/etc/systemd/system/eduard.service"
+                    cat > ${!EDUARD_SERVICE} <<EOF
+                    [Unit]
+                    Description=Eduard Service
+                    After=network.target
+
+                    [Service]
+                    Type=simple
+                    User=root
+                    ExecStart=/usr/bin/bash ${!EDUARD_STARTUP}
+                    Restart=on-abort
+
+                    [Install]
+                    WantedBy=multi-user.target
+                    EOF
+
+                    #get eduard
+                    cd ${EduardHome}
+                    if [[ ! -z $(aws s3 ls ${!S3_URL}) ]]; then
+                        echo "INFO: geting code: ${!S3_URL}"                   
+                        aws s3 cp --no-progress --region ${AWS::Region} ${!S3_URL} .
+                        unzip ${EduardFile}
+                        rm ${EduardFile}
+                    else
+                        exit_if_error 1 "S3 file doesnt exist ${!S3_URL}"
+                    fi
+
+                    cd eduard_frontend/
+
+                    sed -i 's/127.0.0.1/${Route53HostedZoneName}/g' src/common/constants.ts
+
+                    yarn install
+                    exit_if_error $? "yarn install failed"
+
+                    sudo systemctl enable eduard.service
+                    sudo systemctl daemon-reload
+
+                    sudo systemctl start eduard.service
 
 
                     echo
