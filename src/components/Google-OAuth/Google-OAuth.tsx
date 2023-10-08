@@ -12,9 +12,14 @@ export const Login: React.FC = (): React.JSX.Element => {
     const onSuccess = async (res: any) => {
         const { token } = await api('api-login/', 'POST', undefined, {
             token: res.tokenId
-        });
+        }).then((res: Response) => res.json());
 
-        const { credits, ot_token } = await api('profile/', 'GET', token, {});
+        const { credits, ot_token } = await api(
+            'profile/',
+            'GET',
+            token,
+            {}
+        ).then((res: Response) => res.json());
 
         dispatch(
             setCredential({

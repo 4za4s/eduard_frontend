@@ -16,7 +16,6 @@ export const initialState = {
     coinPrice: 0.67,
 
     mapDetails: {
-        nnType: 1,
         illumination: 0,
         generalization: {
             macro: 50,

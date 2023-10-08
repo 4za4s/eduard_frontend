@@ -23,16 +23,65 @@ import {
     setReliefMap
 } from '../../store/eduardSlice';
 import { useEffect, useState } from 'react';
+import { api } from '../../common/constants';
+import { saveAs } from 'file-saver';
 
-function generateMap(mapDetails: any, addReliefMap: any) {
-    console.log(mapDetails);
+async function generateMap(
+    mapDetails: any,
+    selectedArea: any,
+    filename: string,
+    addReliefMap: any,
+    token: any
+) {
     // api call to generate map, get link to relief map
-    setReliefMap(
-        'https://eduard.earth/gallery_gen/237c12af2e20404dd2b9b4f399c34848_fit.jpg'
-    );
-    addReliefMap(
-        'https://eduard.earth/gallery_gen/237c12af2e20404dd2b9b4f399c34848_fit.jpg'
-    );
+    if (filename == '') {
+        filename = await api('download_map/', 'POST', token, {
+            south: selectedArea._southWest.lat,
+            north: selectedArea._northEast.lat,
+            west: selectedArea._southWest.lng,
+            east: selectedArea._northEast.lng,
+            amount: 0
+        }).then((response: Response) => {
+            if (response.ok) {
+                return response.json();
+            } else {
+                console.log(response.json());
+            }
+        });
+        console.log(filename);
+    }
+    const response = await api('generate_map/', 'POST', token, {
+        map_name: filename,
+        macroDisplayedValue: mapDetails.generalization.macro,
+        microDisplayedValue: mapDetails.generalization.micro,
+        illuminationDisplayedValue: mapDetails.Illumination,
+        flatAreasAmountDisplayedValue: mapDetails.flat.amount,
+        flatAreasSizeDisplayedValue: mapDetails.flat.size,
+        terrainTypeDisplayedValue1: mapDetails.terrain[0],
+        terrainTypeDisplayedValue2: mapDetails.terrain[1],
+        nnType: 1,
+        aerialPerpectiveDisplayedValue: mapDetails.aerial,
+        contrastDisplayedValue: mapDetails.contrast
+    }).then((response: Response) => {
+        if (response.ok) {
+            return response.json();
+        } else {
+            throw new Error('Failed to generate map');
+        }
+    });
+
+    console.log(response);
+
+    setReliefMap('link');
+    addReliefMap('link');
+
+    return filename;
+}
+
+function downloadMap(map: string) {
+    if (map === undefined) return;
+
+    saveAs('temp', 'reliefMap.jpg');
 }
 
 export interface SideBarProps {
@@ -46,6 +95,8 @@ export const SideBar: React.FC<SideBarProps> = ({
     selectedArea,
     addReliefMap
 }: SideBarProps): React.JSX.Element => {
+    let map = useSelector(getEduard).reliefMap;
+    const token = useSelector(getEduard).credential.token;
     const drawerWidth: number = 300;
     const [mapDetails, setDetails] = useState(
         JSON.parse(localStorage.getItem('mapDetails') || 'null') ||
@@ -257,11 +308,21 @@ export const SideBar: React.FC<SideBarProps> = ({
                 >
                     <Button
                         variant="outlined"
-                        onClick={() => generateMap(mapDetails, addReliefMap)}
+                        onClick={async () =>
+                            (map = await generateMap(
+                                mapDetails,
+                                selectedArea,
+                                map,
+                                addReliefMap,
+                                token
+                            ))
+                        }
                     >
                         Generate
                     </Button>
-                    <Button variant="outlined">Download</Button>
+                    <Button variant="outlined" onClick={() => downloadMap(map)}>
+                        Download
+                    </Button>
                 </Stack>
             </Stack>
         </Drawer>
