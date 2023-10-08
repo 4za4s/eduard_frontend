@@ -1,0 +1,438 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Eduard front end stack definition'
+
+Metadata:
+    Author: 'Anupa Seneviratne'
+
+Parameters:
+    ServiceName:
+        Description: eduard frontend server name
+        Type: String
+        Default: 'eduard-frontend'
+    KeyName:
+        Description: Name of an existing EC2 KeyPair to enable SSH access to the instance
+        Type: AWS::EC2::KeyPair::KeyName
+        Default: 'jenkins-key'
+        ConstraintDescription: must be the name of an existing EC2 KeyPair.
+    InstanceType:
+        Description: WebServer EC2 instance type
+        Type: String
+        Default: 't2.micro'
+        AllowedValues:
+            - t2.micro
+            - t2.small
+        ConstraintDescription: must be a valid EC2 instance type.
+    SSHLocation:
+        Description: The IP address range that can be used to SSH to the EC2 instances
+        Type: String
+        MinLength: 9
+        MaxLength: 18
+        Default: 0.0.0.0/0
+        AllowedPattern: (\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})/(\d{1,2})
+        ConstraintDescription: must be a valid IP CIDR range of the form x.x.x.x/x.
+    LatestAmiId:
+        Type: String
+        Default: 'ami-0310483fb2b488153' #ubuntu 22.04 image
+    S3EduardBucket:
+        Description: S3 eduard bucket
+        Type: String
+        Default: 'eduard-resources'
+    JDKFile:
+        Description: Java JDK File name in S3
+        Type: String
+        Default: 'amazon-corretto-17-x64-linux-jdk.tar.gz'
+    EduardHome:
+        Description: Eduard Home Directory
+        Type: String
+        Default: '/opt/eduard'
+    Route53HostedZoneName:
+        Description: Route 53 hosted zone name
+        Type: String
+        Default: 'eduard.frontend.aws.eduard-online.com'
+    Route53HostedZoneId:
+        Description: Route 53 hosted zone id
+        Type: String
+        Default: 'Z088582012DG84CUH9EJS'
+
+Resources:
+    EduardRole:
+        Type: 'AWS::IAM::Role'
+        Properties:
+            Description: !Sub 'Instance Profile for ${ServiceName}'
+            Path: /
+            RoleName: !Sub '${ServiceName}-role'
+            AssumeRolePolicyDocument:
+                Version: '2012-10-17'
+                Statement:
+                    - Action:
+                          - 'sts:AssumeRole'
+                      Effect: Allow
+                      Principal:
+                          Service:
+                              - ec2.amazonaws.com
+            Policies:
+                - PolicyName: !Sub '${ServiceName}-ec2-policy'
+                  PolicyDocument:
+                      Statement:
+                          - Effect: Allow
+                            Action:
+                                - 'ec2:*'
+                            Resource: '*'
+                - PolicyName: !Sub '${ServiceName}-iam-policy'
+                  PolicyDocument:
+                      Statement:
+                          - Effect: Allow
+                            Action:
+                                - 'iam:*'
+                            Resource: '*'
+                - PolicyName: !Sub '${ServiceName}-s3-policy'
+                  PolicyDocument:
+                      Statement:
+                          - Effect: Allow
+                            Action:
+                                - 's3:ListBucket'
+                                - 's3:GetObject'
+                                - 's3:PutObject'
+                                - 's3:AbortMultipartUpload'
+                                - 's3:PutObjectTagging'
+                            Resource:
+                                - !Sub 'arn:aws:s3:::${S3EduardBucket}'
+                                - !Sub 'arn:aws:s3:::${S3EduardBucket}/*'
+                - PolicyName: !Sub '${ServiceName}-ssm-policy'
+                  PolicyDocument:
+                      Statement:
+                          - Effect: Allow
+                            Action:
+                                - 'ssm:DescribeParameters'
+                                - 'ssm:GetParameter'
+                                - 'ssm:GetParametersByPath'
+                                - 'ssm:DeleteParameter'
+                                - 'ssm:DeleteParameters'
+                                - 'ssm:PutParameter'
+                            Resource:
+                                - !Sub 'arn:aws:ssm:ap-southeast-2:${AWS::AccountId}:*'
+                - PolicyName: !Sub '${ServiceName}-ssm-get-policy'
+                  PolicyDocument:
+                      Statement:
+                          - Effect: Allow
+                            Action:
+                                - 'ssm:GetParameters'
+                            Resource: '*'
+                - PolicyName: !Sub '${ServiceName}-cfn-policy'
+                  PolicyDocument:
+                      Statement:
+                          - Effect: Allow
+                            Action:
+                                - 'cloudformation:*'
+                            Resource: '*'
+                - PolicyName: !Sub '${ServiceName}-route53-write-policy'
+                  PolicyDocument:
+                      Statement:
+                          - Effect: Allow
+                            Action:
+                                - 'route53:ChangeResourceRecordSets'
+                            Resource:
+                                - !Sub 'arn:aws:route53:::hostedzone/${Route53HostedZoneId}'
+                - PolicyName: !Sub '${ServiceName}-route53-read-policy'
+                  PolicyDocument:
+                      Statement:
+                          - Effect: Allow
+                            Action:
+                                - 'route53:ListResourceRecordSets'
+                                - 'route53:GetChange'
+                            Resource:
+                                - !Sub 'arn:aws:route53:::*'
+                - PolicyName: !Sub '${ServiceName}-autoscaling-policy'
+                  PolicyDocument:
+                      Statement:
+                          - Effect: Allow
+                            Action:
+                                - 'autoscaling:*'
+                            Resource: '*'
+    #        - PolicyName: !Sub '${ServiceName}-region-policy'
+    #          PolicyDocument:
+    #            Statement:
+    #              - Effect: Deny
+    #                NotAction: 'route53:*'
+    #                Resource: '*'
+    #                Condition:
+    #                  StringNotEquals:
+    #                    aws:RequestedRegion: 'ap-southeast-2'
+
+    EduardInstanceProfile:
+        DependsOn:
+            - EduardRole
+        Type: 'AWS::IAM::InstanceProfile'
+        Properties:
+            InstanceProfileName: !Sub '${ServiceName}-instance-profile'
+            Path: /
+            Roles:
+                - !Ref EduardRole
+
+    EduardAutoScalingGroup:
+        DependsOn:
+            - EduardLaunchConfiguration
+            - EduardRole
+            - EduardSecurityGroup
+            - EduardInstanceProfile
+        Type: AWS::AutoScaling::AutoScalingGroup
+        Properties:
+            AutoScalingGroupName: !Sub '${ServiceName}-asg'
+            AvailabilityZones: ['ap-southeast-2a']
+            LaunchConfigurationName: !Ref EduardLaunchConfiguration
+            MinSize: '0'
+            MaxSize: '1'
+            DesiredCapacity: '1'
+            Tags:
+                - Key: Name
+                  Value: !Sub '${ServiceName}'
+                  PropagateAtLaunch: true
+        CreationPolicy:
+            ResourceSignal:
+                Timeout: PT20M
+        UpdatePolicy:
+            AutoScalingRollingUpdate:
+                MinInstancesInService: '0'
+                MaxBatchSize: '1'
+                PauseTime: PT20M
+                WaitOnResourceSignals: 'true'
+                SuspendProcesses:
+                    - ScheduledActions
+
+    EduardLaunchConfiguration:
+        DependsOn:
+            - EduardRole
+            - EduardInstanceProfile
+            - EduardSecurityGroup
+        Type: AWS::AutoScaling::LaunchConfiguration
+        Properties:
+            ImageId: !Ref 'LatestAmiId'
+            KeyName: !Ref 'KeyName'
+            SecurityGroups: [!Ref EduardSecurityGroup]
+            InstanceType: !Ref 'InstanceType'
+            BlockDeviceMappings:
+                - DeviceName: /dev/xvda
+                  Ebs:
+                      VolumeSize: '8'
+                      VolumeType: gp2
+            IamInstanceProfile: !Ref EduardInstanceProfile
+            UserData:
+                'Fn::Base64': !Sub |
+                    #!/bin/bash
+                    sudo dpkg-reconfigure -p critical dash
+
+                    echo "----------------- STARTING USER DATA SCRIPT -----------------"
+
+                    ##################################################################
+                    # Utility Functions
+                    ##################################################################
+
+                    function exit_if_error() {
+                      if [[ ${!1} -ne 0 ]]; then 
+                        echo "ERROR: ${!2}"
+                        echo
+                        echo "----------------- USER DATA SCRIPT FAILED -----------------"
+                        aws cloudformation signal-resource --stack-name ${AWS::StackName} \
+                                    --logical-resource-id EduardAutoScalingGroup --unique-id ${!INSTANCE_ID} \
+                                    --region ${AWS::Region} --status FAILURE
+                        aws autoscaling set-desired-capacity --auto-scaling-group-name "${ServiceName}-asg" --desired-capacity 0 --region ${AWS::Region}
+                        exit ${!1}
+                      fi
+                    }
+
+                    function add_line_to_user_file() {
+                      local users="${!1}"
+                      local file="${!2}" # file path from user home folder
+                      local line="${!3}"
+
+                      for user in ${!users//,/ }
+                      do
+                        
+                        local path="/home/${!user}"
+                        if [[ "${!user}" == "root" ]]; then 
+                          local path="/${!user}"
+                        fi
+
+                        echo "${!line}" >> ${!path}/${!file}
+                      done
+                    }
+
+                    ##################################################################
+                    # Main
+                    ##################################################################
+
+                    echo "------------------------ prerequisites ------------------------"
+
+                    export LINUX_USERS="root,ubuntu,eduard"
+
+                    #Anupa
+                    add_line_to_user_file "${!LINUX_USERS}" ".ssh/authorized_keys" "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC+GtCoxKE/IuWN2aRnlDxcN67lFVn5tfttZ0G+i8Y9zNzzsbEjB3QN1Q4EZ0/AjLu5SqUJVYj3eHsrdd7VBmdZLQR9E1pKtTHRA8TEk9jRjf11TNXAuL40rKqlXz+bfKCwTh+3HeJoO8PeTCahLdyOFx3BniD7NCNT9v0dU8ZsjU+ub7JnXXRzu4df2nINOuUIYeGrLsIJ/3dJD7F7VMHaey1Gvy3LWmJ3EJFzVRpsTUVtVzsP2GMd0ukMGPWjq9Ltjn7Oxwa5x8nfzPDHA4Uk2df+ymmzpvm5GSKdH6C2WvOARWSPVvCYjsZPNPN8CWF0KAhY15iSvU2GUi2gl6TBAVnaqt5ddoHYPpsRHCFICr3yex2j1tkM/65dnwkF9tzT3zGBfv12KF8ubWkWSqy7YKVlsJm2C9k8kNqCsAkR7hW/UXIixiOG2YG88ZWOjrqLibdRtPhvxY1SMQ4Tko4FdsB9V9d8eepIWPShiPZkHloP00ehaan68vMUx67aO3U= anupa@Anupa-Seneviratne-Desktop"
+                    add_line_to_user_file "${!LINUX_USERS}" ".ssh/authorized_keys" "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDp3laDPy8B3aSw+9PfiZ/57W+KcPYlDS4b45z9YbXm/8YVPkqgyezb22EMoy1FbAWQwsYyB8//DUd4TDdzAlCwTWKabIkZ5UawXUxnCtYtLy9zS6/Z1m4d7Bx2xuHqfGQjuOTEvh40sn3AOx5MYx7XV4V4XR8sLkaE316UPYZv4fYtdReC08iBbX/+kVN1OyZbOfgH9VyBYZkWAvVvCK1a67Z9yaBYuL1qRRD4Jzbzyy9zl0qQsO0F9SnzVwGBGQptqR7bLQgo/yM/jKJmSKG0KXkKygGNyDoz6VlIvTangZWrPCyR4XZY7YBDFgVAvR+kDGY4pQAuGU8Sv/2eS4wqeGjDtAyDsayI1rMVv8In2GsPKmmWlrSN1cvzzpeu3NgfeKmhyTL33YOoRSazh2KuDSCB7B30E/ta8WFor6cxd5WazUCk5c6MB8ASt00cS2fQFsxp74POF/ACN4H1CksK0gcsmXiz6Pd/c7WB5F/hm0mhHCWPvxLgO9bNJjrLwVU= anupa seneviratne@DESKTOP-L15G32C"
+
+                    sed -i "s/#\$nrconf{kernelhints} = -1;/\$nrconf{kernelhints} = -1;/g" /etc/needrestart/needrestart.conf
+                    sed -i "s/#\$nrconf{restart} = 'i';/\$nrconf{restart} = 'a';/g" /etc/needrestart/needrestart.conf
+
+                    sudo apt-get update #&& sudo apt-get -y upgrade
+                    exit_if_error $? "apt update/upgrade failed"
+
+                    sudo apt-get -y install awscli
+                    sudo apt-get -y install zip
+                    sudo apt-get -y install fontconfig
+                    sudo apt-get -y install jq
+                    sudo apt-get -y install git
+                    sudo apt-get -y install bind9-utils
+                    sudo apt-get -y install python3-pip
+                    sudo apt-get -y install gh
+
+                    #create eduard user
+                    sudo useradd -m eduard
+                    cat /home/ubuntu/.ssh/authorized_keys > /home/eduard/.ssh/authorized_keys
+
+                    aws autoscaling resume-processes --auto-scaling-group-name "${ServiceName}-asg" --region ${AWS::Region}
+                    exit_if_error $? "asg failed to resume suspended processes"
+
+                    echo "----------------- instance network settings -----------------"
+
+                    INSTANCE_ID=$(curl -s http://169.254.169.254/latest/meta-data/instance-id/)
+                    INSTANCE_IP=$(curl -s http://169.254.169.254/latest/meta-data/public-ipv4/)
+
+                    echo "--- Route53 params ---"
+                    echo "INSTANCE_ID=${!INSTANCE_ID}"
+                    echo "INSTANCE_IP=${!INSTANCE_IP}"
+
+                    R53_JSON=$(pwd)/r53record.json
+
+                    cat > ${!R53_JSON} <<EOF
+                    {
+                      "Comment": "Create and/or Update Eduard Route53 record",
+                      "Changes": [
+                          {
+                            "Action": "UPSERT",
+                            "ResourceRecordSet": {
+                              "Name": "${Route53HostedZoneName}",
+                              "Type": "A",
+                              "TTL": 300,
+                              "ResourceRecords": [{ "Value": "${!INSTANCE_IP}"}]
+                          }
+                        }
+                      ]
+                    }
+                    EOF
+
+                    echo "Route53 file:"
+                    cat ${!R53_JSON}
+
+                    echo "Create Route53 DNS"
+                    R53_CHANGE_ID=$(aws route53 change-resource-record-sets \
+                      --hosted-zone-id "${Route53HostedZoneId}" \
+                      --change-batch "file://${!R53_JSON}" | jq -r '.ChangeInfo.Id')
+                    exit_if_error $? "Route53 change record failed"
+
+                    echo "R53_CHANGE_ID=${!R53_CHANGE_ID}"
+
+                    aws route53 wait resource-record-sets-changed --id ${!R53_CHANGE_ID}
+                    exit_if_error $? "Route53 change record waiting failed"
+
+                    #clean up
+                    rm -f "${!R53_JSON}"
+
+                    RETRIES=30
+                    counter=0
+                    while [[ "$(dig ${Route53HostedZoneName} +short)" != "${!INSTANCE_IP}" ]]; do
+                      if [[ ${!counter} -ge ${!RETRIES} ]]; then
+                        exit_if_error 1 "Route53 not created on time!"
+                        break
+                      fi
+                      ((counter++))
+                      echo "Waiting for Route53: Attempt ${!counter}"
+                      sleep 10
+                    done
+
+                    echo "---------------------- install jdk file ----------------------"
+                    pushd $(pwd)
+
+                    JDK_DOWNLOAD_PATH="/usr/lib/java"
+                    mkdir -p "${!JDK_DOWNLOAD_PATH}"
+                    cd "${!JDK_DOWNLOAD_PATH}"
+
+                    #download jdk
+                    curl -LO https://corretto.aws/downloads/latest/${JDKFile} -o "${JDKFile}" 
+                    exit_if_error $? "jdk file [${JDKFile}] download failed"
+
+                    JDK_EXTRACTED_FOLDER=$(tar -xvzf ${JDKFile} | tail -1 | cut -f1 -d"/")
+                    rm -f ${JDKFile}
+                    rm -f "/usr/bin/java"
+                    ln -s "${!JDK_DOWNLOAD_PATH}/${!JDK_EXTRACTED_FOLDER}/bin/java" "/usr/bin/java"
+
+                    java -version
+                    exit_if_error $? "java failed to install"
+
+                    popd  
+
+                    echo "---------------------- install node ----------------------" 
+
+                    curl -s https://deb.nodesource.com/setup_18.x | sudo bash
+                    sudo apt -y install nodejs
+
+                    node -e "console.log('Running Node.js ' + process.version)"
+                    exit_if_error $? "node failed to install"
+
+                    #install yarn
+                    npm install -g yarn
+
+                    yarn -v
+                    exit_if_error $? "node failed to install yarn"
+
+                    yarn install -g
+                    exit_if_error $? "yarn install failed"
+
+                    #install moke server
+                    npm install -g json-server
+
+                    json-server -v
+                    exit_if_error $? "json-server install failed"
+
+                    export EDUARD_HOME=${EduardHome}
+                    add_line_to_user_file "${!LINUX_USERS}" ".bash_profile" "export EDUARD_HOME=${EduardHome}"
+
+
+                    echo
+                    echo "----------------- USER DATA SCRIPT SUCCESS -----------------"  
+                    aws cloudformation signal-resource --stack-name ${AWS::StackName} \
+                      --logical-resource-id EduardAutoScalingGroup --unique-id ${!INSTANCE_ID} \
+                      --region ${AWS::Region} --status SUCCESS
+
+    EduardSecurityGroup:
+        Type: AWS::EC2::SecurityGroup
+        Properties:
+            GroupDescription: Enable SSH access and HTTP access on the configured port
+            SecurityGroupIngress:
+                - IpProtocol: tcp
+                  FromPort: '22'
+                  ToPort: '22'
+                  CidrIp: !Ref 'SSHLocation'
+                - IpProtocol: tcp
+                  FromPort: '80'
+                  ToPort: '80'
+                  CidrIp: 0.0.0.0/0
+                - IpProtocol: tcp
+                  FromPort: '8080'
+                  ToPort: '8080'
+                  CidrIp: 0.0.0.0/0
+
+Outputs:
+    EduardAutoScalingGroup:
+        Description: InstanceId of the newly created EC2 instance
+        Value: !Ref EduardAutoScalingGroup
+        Export:
+            Name: !Sub ${AWS::StackName}-EduardAutoScalingGroup
+    EduardRole:
+        Description: Eduard Role
+        Value: !GetAtt 'EduardRole.Arn'
+        Export:
+            Name: !Sub ${AWS::StackName}-EduardRole
+    EduardInstanceProfile:
+        Description: Eduard Instance Profile
+        Value: !GetAtt 'EduardInstanceProfile.Arn'
+        Export:
+            Name: !Sub ${AWS::StackName}-EduardInstanceProfile
