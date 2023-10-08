@@ -81,37 +81,12 @@ const CheckoutForm = ({
         <div>
             <Button
                 variant="contained"
-                disabled={!!errorMessage || !amount}
-                onClick={() => setIsModalOpen(true)}
+                disabled={!!errorMessage || !amount || !stripe}
+                onClick={handleCheckout}
             >
-                Pay Now ${amount / 100}
+                Continue to checkout ${amount / 100}
             </Button>
-            {errorMessage && <div className="error">{errorMessage}</div>}
-
-            <Modal open={isModalOpen} onClose={() => setIsModalOpen(false)}>
-                <Box
-                    sx={Modalstyle.Container}
-                    justifyContent="center"
-                    display="flex"
-                    alignItems="center"
-                    className="payment_modal"
-                >
-                    <div>
-                        <div className="payment_text">
-                            Payment Amount: ${amount / 100}
-                        </div>
-                        <div className="payment_button">
-                            <Button
-                                variant="contained"
-                                onClick={handleCheckout}
-                                disabled={!stripe}
-                            >
-                                Confirm Payment
-                            </Button>
-                        </div>
-                    </div>
-                </Box>
-            </Modal>
+            {errorMessage && <div className="payment_text">{errorMessage}</div>}
         </div>
     );
 };

@@ -25,7 +25,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
         <Modal open={isOpen} onClose={hide}>
             <Box sx={Modalstyle.Container} className="payment_modal">
                 <h2 className="payment_text">Purchase Tokens below</h2>
-                <h3 className="payment_text">Each Token Cost ${coinPrice}.</h3>
+                <h3 className="payment_text">Each Token Costs ${coinPrice}.</h3>
                 <h4 className="payment_text">
                     Select Number of tokens to purchase
                 </h4>
