@@ -185,7 +185,7 @@ Resources:
             AvailabilityZones: ['ap-southeast-2a']
             LaunchConfigurationName: !Ref EduardLaunchConfiguration
             MinSize: '0'
-            MaxSize: '1'
+            MaxSize: '2'
             DesiredCapacity: '1'
             Tags:
                 - Key: Name
