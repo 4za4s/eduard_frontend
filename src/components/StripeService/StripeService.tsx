@@ -6,7 +6,11 @@ import {
     useElements,
     CardElement
 } from '@stripe/react-stripe-js';
-import { Modalstyle, stripePublishableApiKey } from '../../common/constants';
+import {
+    Modalstyle,
+    stripePublishableApiKey,
+    api
+} from '../../common/constants';
 import { Modal, Box, Button } from '@mui/material';
 import './StripeService.css';
 import { getEduard, setUserDetails } from '../../store/eduardSlice';
@@ -29,6 +33,7 @@ const CheckoutForm = ({
     const [clientSecret, setClientSecret] = useState<string>('');
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
     const [errorMessage, setErrorMessage] = useState<string>('');
+    const token = useSelector(getEduard).credential.token;
 
     useEffect(() => {
         if (isNaN(calculateTotalPrice(tokenNum))) {
@@ -47,18 +52,9 @@ const CheckoutForm = ({
         const quantity = tokenNum;
 
         // Create a checkout session
-        const response = await fetch(
-            'http://localhost:8000/api/stripe-checkout/',
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ quantity })
-            }
-        );
-
-        const session = await response.json();
+        const session = await api('stripe-checkout/', 'POST', token, {
+            quantity
+        });
 
         const result = await stripe.redirectToCheckout({
             sessionId: session.id
@@ -69,18 +65,8 @@ const CheckoutForm = ({
         } else {
             const ot_token = useSelector(getEduard).userDetails.OT_apiKey;
 
-            const user_response = await fetch(
-                'http://localhost:8000/api/profile/',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({})
-                }
-            );
+            const user_data = await api('profile/', 'GET', token, {});
 
-            const user_data = await user_response.json();
             console.log('credits', user_data.credits);
             dispatch(
                 setUserDetails({
