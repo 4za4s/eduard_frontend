@@ -455,6 +455,7 @@ Resources:
                     sudo systemctl daemon-reload
 
                     sudo systemctl start eduard.service
+                    #sudo systemctl status eduard.service
 
 
                     echo
