@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { AppBar, Button, Toolbar, Typography } from '@mui/material';
+import { AppBar, Button, Toolbar, Typography, IconButton } from '@mui/material';
+import { HelpOutline as HelpIcon } from '@mui/icons-material';
 import { useGoogleLogout } from 'react-google-login';
 import { GoogleClientId, api } from '../../common/constants';
 
@@ -8,6 +9,7 @@ export interface TopBarProps {
     setSettingModelOpen: any;
     setPurchaseModelOpen: any;
     setSideBarOpen: any;
+    setHelpModelOpen: any;
     isSideBarOpen: boolean;
     isDemo: boolean;
     EduardCoin?: number;
@@ -18,6 +20,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     setSettingModelOpen,
     setPurchaseModelOpen,
     setSideBarOpen,
+    setHelpModelOpen,
     isSideBarOpen,
     isDemo,
     EduardCoin
@@ -50,6 +53,14 @@ export const TopBar: React.FC<TopBarProps> = ({
                         isDemo ? 'Demo Account' : `Token Amount: ${EduardCoin}`
                     }
                 />
+                <IconButton
+                    color="inherit"
+                    onClick={() => {
+                        setHelpModelOpen(true);
+                    }}
+                >
+                    <HelpIcon />
+                </IconButton>
                 {isDemo ? (
                     <Button
                         color="inherit"
