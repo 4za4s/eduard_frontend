@@ -22,6 +22,8 @@ export const Modalstyle = {
 export const GoogleClientId =
     '721080389797-d3rntcgpl29i3cbc5dej6ar5fa7kpkkm.apps.googleusercontent.com';
 
+export const ServerDomain = '127.0.0.1';
+
 /**
  * @param location: string
  * @param method: string
@@ -44,7 +46,7 @@ export const api: Function = async (
     };
 
     const response = await fetch(
-        'http://127.0.0.1:8000/api/' + location,
+        'http://' + ServerDomain + ':8000/api/' + location,
         requestOptions
     ).then((res: Response) => {
         if (res.ok) {

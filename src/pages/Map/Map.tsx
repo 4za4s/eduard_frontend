@@ -5,7 +5,8 @@ import {
     PurchaseModal,
     SettingModal,
     TopBar,
-    MapLeaflet
+    MapLeaflet,
+    HelpModal
 } from '../../components';
 import { useSelector, useDispatch } from 'react-redux';
 import { getEduard, setTokenPrice } from '../../store/eduardSlice';
@@ -42,6 +43,7 @@ export const Map: React.FC<IMapProps> = ({
     const [settingModelOpen, setSettingModelOpen] = useState(false);
     const [purchaseModelOpen, setPurchaseModelOpen] = useState(false);
     const [sideBarOpen, setSideBarOpen] = useState(true);
+    const [helpModelOpen, setHelpModelOpen] = useState(false);
     const [selectedArea, setSelectedArea] = useState(undefined);
 
     setCoinPrice(useSelector(getEduard).coinPrice);
@@ -85,6 +87,7 @@ export const Map: React.FC<IMapProps> = ({
                 setSettingModelOpen={setSettingModelOpen}
                 setPurchaseModelOpen={setPurchaseModelOpen}
                 setSideBarOpen={setSideBarOpen}
+                setHelpModelOpen={setHelpModelOpen}
                 isSideBarOpen={sideBarOpen}
                 isDemo={isDemo}
                 EduardCoin={EduardCoin}
@@ -131,6 +134,13 @@ export const Map: React.FC<IMapProps> = ({
                     mapUrl={reliefMap}
                 />
             </div>
+            <HelpModal
+                isOpen={helpModelOpen}
+                hide={() => {
+                    setHelpModelOpen(false);
+                }}
+                coinPrice={coinPrice}
+            />
         </>
     );
 };
