@@ -17,11 +17,7 @@ import {
 } from './components';
 
 import { useSelector } from 'react-redux';
-import {
-    getEduard,
-    setMapDetails,
-    setReliefMap
-} from '../../store/eduardSlice';
+import { getEduard, setMapDetails } from '../../store/eduardSlice';
 import { useEffect, useState } from 'react';
 import { api } from '../../common/constants';
 import { saveAs } from 'file-saver';
@@ -30,12 +26,17 @@ async function generateMap(
     mapDetails: any,
     selectedArea: any,
     filename: string,
-    addReliefMap: any,
+    mapUrl: string,
+    setDetails: (mapDetails: any) => void,
+    addReliefMap: (reliefMap: string) => void,
     token: any
 ) {
-    // api call to generate map, get link to relief map
-    if (filename == '') {
-        filename = await api('download_map/', 'POST', token, {
+    if (!selectedArea) return;
+
+    //api call to generate map, get link to relief
+    console.log(filename);
+    if (mapUrl == '' || filename == '') {
+        const map_data = await api('download_map/', 'POST', token, {
             south: selectedArea._southWest.lat,
             north: selectedArea._northEast.lat,
             west: selectedArea._southWest.lng,
@@ -48,9 +49,16 @@ async function generateMap(
                 console.log(response.json());
             }
         });
-        console.log(filename);
+        setDetails({
+            ...mapDetails,
+            filename: map_data.filename
+        });
+        filename = map_data.filename;
     }
-    const response = await api('generate_map/', 'POST', token, {
+
+    console.log(filename);
+
+    const relief_map = await api('generate_map/', 'POST', token, {
         map_name: filename,
         macroDisplayedValue: mapDetails.generalization.macro,
         microDisplayedValue: mapDetails.generalization.micro,
@@ -66,36 +74,39 @@ async function generateMap(
         if (response.ok) {
             return response.json();
         } else {
-            throw new Error('Failed to generate map');
+            setMapDetails({
+                ...mapDetails,
+                filename: ''
+            });
         }
     });
 
-    console.log(response);
+    console.log(relief_map);
 
-    setReliefMap('link');
-    addReliefMap('link');
+    addReliefMap(relief_map.url);
 
     return filename;
 }
 
 function downloadMap(map: string) {
-    if (map === undefined) return;
+    if (map == '') return;
 
-    saveAs('temp', 'reliefMap.jpg');
+    saveAs(map, 'reliefMap.jpg');
 }
 
 export interface SideBarProps {
     sideBarOpen: boolean;
     selectedArea: any;
     addReliefMap: (reliefMap: string) => void;
+    mapUrl: string;
 }
 
 export const SideBar: React.FC<SideBarProps> = ({
     sideBarOpen,
     selectedArea,
-    addReliefMap
+    addReliefMap,
+    mapUrl
 }: SideBarProps): React.JSX.Element => {
-    let map = useSelector(getEduard).reliefMap;
     const token = useSelector(getEduard).credential.token;
     const drawerWidth: number = 300;
     const [mapDetails, setDetails] = useState(
@@ -106,7 +117,7 @@ export const SideBar: React.FC<SideBarProps> = ({
     useEffect(() => {
         setMapDetails(mapDetails);
         localStorage.setItem('mapDetails', JSON.stringify(mapDetails));
-    });
+    }, [mapDetails]);
 
     return (
         <Drawer
@@ -309,18 +320,23 @@ export const SideBar: React.FC<SideBarProps> = ({
                     <Button
                         variant="outlined"
                         onClick={async () =>
-                            (map = await generateMap(
+                            generateMap(
                                 mapDetails,
                                 selectedArea,
-                                map,
+                                mapDetails.filename,
+                                mapUrl,
+                                setDetails,
                                 addReliefMap,
                                 token
-                            ))
+                            )
                         }
                     >
-                        Generate
+                        {mapUrl ? 'Generate' : 'Select'}
                     </Button>
-                    <Button variant="outlined" onClick={() => downloadMap(map)}>
+                    <Button
+                        variant="outlined"
+                        onClick={() => downloadMap(mapUrl)}
+                    >
                         Download
                     </Button>
                 </Stack>

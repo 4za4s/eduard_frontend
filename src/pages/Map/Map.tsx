@@ -25,19 +25,26 @@ export const Map: React.FC<IMapProps> = ({
         useSelector(getEduard).reliefMap
     );
 
-    const setCoinPrice = async () => {
-        const price_data = await api('token_price/', 'GET', undefined, {});
-        const price = price_data.price / 100;
-        dispatch(setTokenPrice(price));
+    const setCoinPrice = async (price: Number) => {
+        if (price == 0) {
+            const price_data = await api(
+                'token_price/',
+                'GET',
+                undefined,
+                {}
+            ).then((res: Response) => res.json());
+            const price = price_data.price / 100;
+            dispatch(setTokenPrice(price));
+        }
     };
-
-    setCoinPrice();
 
     const [loginModelOpen, setLoginModelOpen] = useState(false);
     const [settingModelOpen, setSettingModelOpen] = useState(false);
     const [purchaseModelOpen, setPurchaseModelOpen] = useState(false);
     const [sideBarOpen, setSideBarOpen] = useState(true);
     const [selectedArea, setSelectedArea] = useState(undefined);
+
+    setCoinPrice(useSelector(getEduard).coinPrice);
 
     const {
         userDetails: { EduardCoin, OT_apiKey },
@@ -121,6 +128,7 @@ export const Map: React.FC<IMapProps> = ({
                     addReliefMap={(reliefMap: string) => {
                         setReliefMap(reliefMap);
                     }}
+                    mapUrl={reliefMap}
                 />
             </div>
         </>

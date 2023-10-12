@@ -13,9 +13,10 @@ export const initialState = {
         EduardCoin: undefined,
         OT_apiKey: undefined
     },
-    coinPrice: 0.67,
+    coinPrice: 0,
 
     mapDetails: {
+        filename: '',
         illumination: 0,
         generalization: {
             macro: 50,
