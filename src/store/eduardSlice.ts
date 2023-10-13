@@ -7,7 +7,7 @@ export const initialState = {
     credential: {
         Name: undefined,
         Image: undefined,
-        token: undefined
+        token: ''
     },
     userDetails: {
         EduardCoin: undefined,

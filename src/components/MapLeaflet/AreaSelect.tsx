@@ -1,4 +1,4 @@
-import { LeafletEventHandlerFnMap } from 'leaflet';
+import L from 'leaflet';
 import { useEffect } from 'react';
 import { useMap } from 'react-leaflet';
 // import 'leaflet-area-select';
@@ -43,13 +43,31 @@ export const AreaSelect: React.FC<AreaSelectProps> = ({
 }): React.ReactElement => {
     const map = useMap();
     let curRec: any = null;
+    if (isDemo) {
+        map.flyTo([-36.91320385423351, 147.3532148476227], 8);
+    }
 
     useEffect(() => {
         // @ts-ignore
         if (!map.selectArea) return;
-
         // @ts-ignore
         map.selectArea.enable();
+
+        if (isDemo) {
+            if (curRec != null) {
+                curRec.remove(map);
+            }
+            const corner1 = L.latLng(-36.91320385423351, 147.22957375404567);
+            const corner2 = L.latLng(-36.83155361074245, 147.3532148476227);
+            const areaSelected: any = L.latLngBounds(corner1, corner2);
+            if (curRec != null) {
+                curRec.remove(map);
+            }
+            curRec = L.rectangle(areaSelected, { color: 'blue', weight: 1 });
+            curRec.addTo(map);
+            // @ts-ignore
+            setSelectedArea(areaSelected);
+        }
 
         map.off('areaselected');
         map.on('areaselected', (e) => {

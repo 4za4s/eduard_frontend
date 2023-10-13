@@ -23,10 +23,6 @@ export const MapLeaflet: React.FC<MapLeafletProps> = ({
     const corner2 = Leaflet.latLng(90, 300);
     const bounds = Leaflet.latLngBounds(corner1, corner2);
 
-    // if (isDemo) {
-    //     setSelectedArea({});
-    // }
-
     // const crs = isGeographic ? CRS.EPSG4326 : CRS.EPSG3395;
     const crs = CRS.EPSG3395;
     return (

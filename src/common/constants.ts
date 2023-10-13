@@ -49,11 +49,7 @@ export const api: Function = async (
         'http://' + ServerDomain + ':8000/api/' + location,
         requestOptions
     ).then((res: Response) => {
-        if (res.ok) {
-            return res;
-        } else {
-            throw new Error(res.statusText);
-        }
+        return res;
     });
 
     return response;

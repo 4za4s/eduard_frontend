@@ -45,6 +45,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     }}
                 />
                 <p>
+                    Apply for key here:{' '}
                     <a href="https://opentopography.org/" target="_blank">
                         OpenTopography
                     </a>
