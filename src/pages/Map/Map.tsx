@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
     AuthModal,
     SideBar,
@@ -10,47 +10,52 @@ import {
 } from '../../components';
 import { useSelector, useDispatch } from 'react-redux';
 import { getEduard, setTokenPrice } from '../../store/eduardSlice';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { Toolbar } from '@mui/material';
 import { api } from '../../common/constants';
 export interface IMapProps {
-    isDemo?: boolean;
+    isDemo: boolean;
 }
 
 export const Map: React.FC<IMapProps> = ({
-    isDemo = false
+    isDemo
 }: IMapProps): React.JSX.Element => {
-    const navigate = useNavigate();
     const dispatch = useDispatch();
     const token = useSelector(getEduard).credential.token;
+    const [reliefMap, setReliefMap] = useState(
+        useSelector(getEduard).reliefMap
+    );
 
-    useEffect(() => {
-        if (!isDemo && !token) {
-            navigate('/demo');
+    const setCoinPrice = async (price: Number) => {
+        if (price == 0) {
+            const price_data = await api(
+                'token_price/',
+                'GET',
+                undefined,
+                {}
+            ).then((res: Response) => res.json());
+            const price = price_data.price / 100;
+            dispatch(setTokenPrice(price));
         }
-    });
-
-    const setCoinPrice = async () => {
-        const price_data = await api('token_price/', 'GET', undefined, {});
-        const price = price_data.price / 100;
-        dispatch(setTokenPrice(price));
     };
-
-    setCoinPrice();
 
     const [loginModelOpen, setLoginModelOpen] = useState(false);
     const [settingModelOpen, setSettingModelOpen] = useState(false);
     const [purchaseModelOpen, setPurchaseModelOpen] = useState(false);
-    const [sideBarOpen, setSideBarOpen] = useState(false);
+    const [sideBarOpen, setSideBarOpen] = useState(true);
     const [helpModelOpen, setHelpModelOpen] = useState(false);
     const [selectedArea, setSelectedArea] = useState(undefined);
+
+    setCoinPrice(useSelector(getEduard).coinPrice);
 
     const {
         userDetails: { EduardCoin, OT_apiKey },
         coinPrice
     } = useSelector(getEduard);
 
-    return (
+    return !isDemo && !token ? (
+        <Navigate to="/demo" />
+    ) : (
         <>
             {isDemo ? (
                 <AuthModal
@@ -77,7 +82,6 @@ export const Map: React.FC<IMapProps> = ({
                     />
                 </>
             )}
-
             <TopBar
                 setLoginModelOpen={setLoginModelOpen}
                 setSettingModelOpen={setSettingModelOpen}
@@ -88,12 +92,48 @@ export const Map: React.FC<IMapProps> = ({
                 isDemo={isDemo}
                 EduardCoin={EduardCoin}
             />
-            <SideBar sideBarOpen={sideBarOpen} selectedArea={selectedArea} />
             <Toolbar />
-            <MapLeaflet
-                isGeographic={sideBarOpen}
-                setSelectedArea={setSelectedArea}
-            />
+            <div
+                style={{
+                    display: 'flex',
+                    flexFlow: 'column-wrap'
+                }}
+            >
+                {reliefMap ? (
+                    <div
+                        style={{
+                            flex: 1,
+                            display: 'flex',
+                            backgroundColor: 'lightgray',
+                            height: '88vh',
+                            justifyContent: 'center'
+                        }}
+                    >
+                        <img
+                            src={reliefMap}
+                            style={{
+                                marginLeft: 'auto',
+                                marginRight: 'auto',
+                                height: '88vh'
+                            }}
+                        />
+                    </div>
+                ) : (
+                    <MapLeaflet
+                        isDemo={isDemo}
+                        isGeographic={sideBarOpen}
+                        setSelectedArea={setSelectedArea}
+                    />
+                )}
+                <SideBar
+                    sideBarOpen={sideBarOpen}
+                    selectedArea={selectedArea}
+                    addReliefMap={(reliefMap: string) => {
+                        setReliefMap(reliefMap);
+                    }}
+                    mapUrl={reliefMap}
+                />
+            </div>
             <HelpModal
                 isOpen={helpModelOpen}
                 hide={() => {

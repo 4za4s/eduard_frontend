@@ -25,6 +25,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
     const handleSave = async () => {
         dispatch(setKey(oTkey));
         api('add_ot_token/' + oTkey, 'POST', token, {});
+        hide();
     };
 
     return (

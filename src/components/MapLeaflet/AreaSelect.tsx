@@ -1,9 +1,9 @@
+import { LeafletEventHandlerFnMap } from 'leaflet';
 import { useEffect } from 'react';
 import { useMap } from 'react-leaflet';
-import L from 'leaflet';
 // import 'leaflet-area-select';
 
-const verifyArea = (bounds) => {
+const verifyArea = (bounds: any) => {
     const {
         _northEast: { lat: lat1, lng: lng1 },
         _southWest: { lat: lat2, lng: lng2 }
@@ -11,7 +11,7 @@ const verifyArea = (bounds) => {
     return getDistanceFromLatLonInKm(lat1, lng1, lat2, lng2) < Math.sqrt(800);
 };
 
-function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
+function getDistanceFromLatLonInKm(lat1: any, lon1: any, lat2: any, lon2: any) {
     var R = 6371; // Radius of the earth in km
     var dLat = deg2rad(lat2 - lat1); // deg2rad below
     var dLon = deg2rad(lon2 - lon1);
@@ -26,26 +26,46 @@ function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
     return d;
 }
 
-function deg2rad(deg) {
+function deg2rad(deg: any) {
     return deg * (Math.PI / 180);
 }
 
-export const AreaSelect = ({ setAlertOpen, setSelectedArea }) => {
+export interface AreaSelectProps {
+    setAlertOpen: (input: boolean) => void;
+    setSelectedArea: () => void;
+    isDemo: boolean;
+}
+
+export const AreaSelect: React.FC<AreaSelectProps> = ({
+    setAlertOpen,
+    setSelectedArea,
+    isDemo
+}): React.ReactElement => {
     const map = useMap();
-    let curRec = null;
+    let curRec: any = null;
 
     useEffect(() => {
+        // @ts-ignore
         if (!map.selectArea) return;
 
+        // @ts-ignore
         map.selectArea.enable();
 
+        map.off('areaselected');
         map.on('areaselected', (e) => {
+            if (isDemo) {
+                setAlertOpen(true);
+                return;
+            }
+            // @ts-ignore
             if (verifyArea(e.bounds)) {
                 if (curRec != null) {
                     curRec.remove(map);
                 }
+                // @ts-ignore
                 curRec = L.rectangle(e.bounds, { color: 'blue', weight: 1 });
                 curRec.addTo(map);
+                // @ts-ignore
                 setSelectedArea(e.bounds);
             } else {
                 setAlertOpen(true);
@@ -55,15 +75,18 @@ export const AreaSelect = ({ setAlertOpen, setSelectedArea }) => {
         // You can restrict selection area like this:
         const bounds = map.getBounds().pad(-0.25); // save current map bounds as restriction area
         // check restricted area on start and move
+        // @ts-ignore
         map.selectArea.setValidate((layerPoint) => {
+            // @ts-ignore
             return bounds.contains(this._map.layerPointToLatLng(layerPoint));
         });
 
         // now switch it off
+        // @ts-ignore
         map.selectArea.setValidate();
 
         // map.selectArea.setCtrlKey(true);
-    }, [map]);
+    }, [map, isDemo]);
 
-    return null;
+    return <></>;
 };

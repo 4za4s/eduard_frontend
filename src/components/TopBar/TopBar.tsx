@@ -3,6 +3,12 @@ import { AppBar, Button, Toolbar, Typography, IconButton } from '@mui/material';
 import { HelpOutline as HelpIcon } from '@mui/icons-material';
 import { useGoogleLogout } from 'react-google-login';
 import { GoogleClientId, api } from '../../common/constants';
+import { useSelector, useDispatch } from 'react-redux';
+import {
+    getEduard,
+    setCredential,
+    setUserDetails
+} from '../../store/eduardSlice';
 
 export interface TopBarProps {
     setLoginModelOpen: any;
@@ -25,14 +31,21 @@ export const TopBar: React.FC<TopBarProps> = ({
     isDemo,
     EduardCoin
 }: TopBarProps): React.JSX.Element => {
+    const token = useSelector(getEduard).credential.token;
+    const dispatch = useDispatch();
+
     const { signOut } = useGoogleLogout({
         clientId: GoogleClientId,
         onLogoutSuccess: () => {
-            console.log('[Logout Success]:');
-            api('api-logout/', 'POST', undefined, {});
+            api('api-logout/', 'POST', token, {});
+            dispatch(
+                setUserDetails({ EduardCoin: undefined, OT_apiKey: undefined })
+            );
+            dispatch(setCredential({ token: undefined }));
+            navigate('/demo');
         },
         onFailure: () => {
-            console.log('[Logout Failed]:');
+            console.log('[Logout Failed]');
         }
     });
     const navigate = useNavigate();
@@ -99,14 +112,14 @@ export const TopBar: React.FC<TopBarProps> = ({
                         </Button>
                     </>
                 )}
-                <Button
+                {/* <Button
                     color="inherit"
                     onClick={() => {
                         setSideBarOpen(!isSideBarOpen);
                     }}
                 >
                     Edit
-                </Button>
+                </Button> */}
             </Toolbar>
         </AppBar>
     );

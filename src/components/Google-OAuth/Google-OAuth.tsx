@@ -10,15 +10,17 @@ export const Login: React.FC = (): React.JSX.Element => {
     const navigate = useNavigate();
 
     const onSuccess = async (res: any) => {
-        console.log('[Login Success]');
-
         const { token } = await api('api-login/', 'POST', undefined, {
             token: res.tokenId
-        });
+        }).then((res: Response) => res.json());
 
-        const { credits, ot_token } = await api('profile/', 'GET', token, {});
+        const { credits, ot_token } = await api(
+            'profile/',
+            'GET',
+            token,
+            {}
+        ).then((res: Response) => res.json());
 
-        console.log(credits, ot_token);
         dispatch(
             setCredential({
                 Name: res.profileObj.name,
@@ -54,12 +56,11 @@ export const Logout: React.FC = (): React.JSX.Element => {
     const navigate = useNavigate();
 
     const onSuccess = () => {
-        console.log('[Logout Success]');
         dispatch(
             setUserDetails({ EduardCoin: undefined, OT_apiKey: undefined })
         );
         dispatch(setCredential({ token: undefined }));
-        api('api-logout');
+        api('api-logout/', 'POST', undefined, {});
         navigate('/');
     };
 

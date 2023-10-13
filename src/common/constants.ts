@@ -48,9 +48,15 @@ export const api: Function = async (
     const response = await fetch(
         'http://' + ServerDomain + ':8000/api/' + location,
         requestOptions
-    );
+    ).then((res: Response) => {
+        if (res.ok) {
+            return res;
+        } else {
+            throw new Error(res.statusText);
+        }
+    });
 
-    return response.json();
+    return response;
 };
 
 export const stripePublishableApiKey =

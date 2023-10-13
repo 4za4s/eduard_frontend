@@ -17,23 +17,97 @@ import {
 } from './components';
 
 import { useSelector } from 'react-redux';
-import {
-    getEduard,
-    defaultMapDetails,
-    setMapDetails
-} from '../../store/eduardSlice';
+import { getEduard, setMapDetails } from '../../store/eduardSlice';
 import { useEffect, useState } from 'react';
-import { map } from 'leaflet';
+import { api } from '../../common/constants';
+import { saveAs } from 'file-saver';
+
+async function generateMap(
+    mapDetails: any,
+    selectedArea: any,
+    filename: string,
+    mapUrl: string,
+    setDetails: (mapDetails: any) => void,
+    addReliefMap: (reliefMap: string) => void,
+    token: any
+) {
+    if (!selectedArea) return;
+
+    //api call to generate map, get link to relief
+    console.log(filename);
+    if (mapUrl == '' || filename == '') {
+        const map_data = await api('download_map/', 'POST', token, {
+            south: selectedArea._southWest.lat,
+            north: selectedArea._northEast.lat,
+            west: selectedArea._southWest.lng,
+            east: selectedArea._northEast.lng,
+            amount: 0
+        }).then((response: Response) => {
+            if (response.ok) {
+                return response.json();
+            } else {
+                console.log(response.json());
+            }
+        });
+        setDetails({
+            ...mapDetails,
+            filename: map_data.filename
+        });
+        filename = map_data.filename;
+    }
+
+    console.log(filename);
+
+    const relief_map = await api('generate_map/', 'POST', token, {
+        map_name: filename,
+        macroDisplayedValue: mapDetails.generalization.macro,
+        microDisplayedValue: mapDetails.generalization.micro,
+        illuminationDisplayedValue: mapDetails.Illumination,
+        flatAreasAmountDisplayedValue: mapDetails.flat.amount,
+        flatAreasSizeDisplayedValue: mapDetails.flat.size,
+        terrainTypeDisplayedValue1: mapDetails.terrain[0],
+        terrainTypeDisplayedValue2: mapDetails.terrain[1],
+        nnType: 1,
+        aerialPerpectiveDisplayedValue: mapDetails.aerial,
+        contrastDisplayedValue: mapDetails.contrast
+    }).then((response: Response) => {
+        if (response.ok) {
+            return response.json();
+        } else {
+            setMapDetails({
+                ...mapDetails,
+                filename: ''
+            });
+        }
+    });
+
+    console.log(relief_map);
+
+    addReliefMap(relief_map.url);
+
+    return filename;
+}
+
+function downloadMap(map: string) {
+    if (map == '') return;
+
+    saveAs(map, 'reliefMap.jpg');
+}
 
 export interface SideBarProps {
     sideBarOpen: boolean;
     selectedArea: any;
+    addReliefMap: (reliefMap: string) => void;
+    mapUrl: string;
 }
 
 export const SideBar: React.FC<SideBarProps> = ({
     sideBarOpen,
-    selectedArea
+    selectedArea,
+    addReliefMap,
+    mapUrl
 }: SideBarProps): React.JSX.Element => {
+    const token = useSelector(getEduard).credential.token;
     const drawerWidth: number = 300;
     const [mapDetails, setDetails] = useState(
         JSON.parse(localStorage.getItem('mapDetails') || 'null') ||
@@ -43,15 +117,13 @@ export const SideBar: React.FC<SideBarProps> = ({
     useEffect(() => {
         setMapDetails(mapDetails);
         localStorage.setItem('mapDetails', JSON.stringify(mapDetails));
-    });
-
-    console.log(selectedArea);
+    }, [mapDetails]);
 
     return (
         <Drawer
             sx={{
                 width: drawerWidth,
-                flexShrink: 0,
+                flexShrink: 1,
                 [`& .MuiDrawer-paper`]: {
                     width: drawerWidth,
                     boxSizing: 'border-box'
@@ -116,7 +188,7 @@ export const SideBar: React.FC<SideBarProps> = ({
                                 ...mapDetails,
                                 generalization: {
                                     ...mapDetails.generalization,
-                                    macro: micro
+                                    micro: micro
                                 }
                             });
                         }}
@@ -182,7 +254,7 @@ export const SideBar: React.FC<SideBarProps> = ({
                     />
                     <TextSlider
                         label={'Amount'}
-                        defaultValue={50}
+                        defaultValue={mapDetails.flat.amount}
                         min={0}
                         max={100}
                         step={1}
@@ -198,7 +270,7 @@ export const SideBar: React.FC<SideBarProps> = ({
                     />
                     <TextSlider
                         label={'Size'}
-                        defaultValue={5}
+                        defaultValue={mapDetails.flat.size}
                         min={0}
                         max={10}
                         step={1}
@@ -220,19 +292,21 @@ export const SideBar: React.FC<SideBarProps> = ({
                     {selectedArea ? (
                         <>
                             <Typography variant="body2" ml={3} mt={0.5}>
-                                {`Top Left: ${selectedArea._northEast.lat}`}
+                                {`North: ${selectedArea._northEast.lat}`}
                                 <br />
-                                {`Top right: ${selectedArea._northEast.lng}`}
+                                {`East: ${selectedArea._northEast.lng}`}
                             </Typography>
                             <Typography variant="body2" ml={3}>
-                                {`Bot Left: ${selectedArea._southWest.lat}`}
+                                {`South: ${selectedArea._southWest.lat}`}
                                 <br />
-                                {`Bot right: ${selectedArea._southWest.lng}`}
+                                {`West: ${selectedArea._southWest.lng}`}
                             </Typography>
                         </>
                     ) : (
                         <Typography variant="body2" ml={3}>
                             Please Select a Map Area
+                            <br />
+                            (hold ctrl and drag click)
                         </Typography>
                     )}
                 </>
@@ -243,8 +317,28 @@ export const SideBar: React.FC<SideBarProps> = ({
                     spacing={1}
                     marginTop={1}
                 >
-                    <Button variant="outlined">Generate</Button>
-                    <Button variant="outlined">Download</Button>
+                    <Button
+                        variant="outlined"
+                        onClick={async () =>
+                            generateMap(
+                                mapDetails,
+                                selectedArea,
+                                mapDetails.filename,
+                                mapUrl,
+                                setDetails,
+                                addReliefMap,
+                                token
+                            )
+                        }
+                    >
+                        {mapUrl ? 'Generate' : 'Select'}
+                    </Button>
+                    <Button
+                        variant="outlined"
+                        onClick={() => downloadMap(mapUrl)}
+                    >
+                        Download
+                    </Button>
                 </Stack>
             </Stack>
         </Drawer>
