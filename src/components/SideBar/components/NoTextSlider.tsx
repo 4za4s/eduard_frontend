@@ -1,0 +1,73 @@
+import { Box, Stack, Slider, OutlinedInput } from '@mui/material';
+import { useEffect, useState } from 'react';
+
+export interface NoTextSliderProps {
+    label: string;
+    defaultValue: number;
+    min: number;
+    max: number;
+    step: number;
+    onChange: (input: number) => void;
+}
+
+export const NoTextSlider: React.FC<NoTextSliderProps> = ({
+    label,
+    defaultValue,
+    min,
+    max,
+    step,
+    onChange
+}: NoTextSliderProps): React.JSX.Element => {
+    const [fieldValue, setFieldValue] = useState(defaultValue);
+
+    useEffect(() => {
+        onChange(fieldValue);
+    }, [fieldValue]);
+
+    return (
+        <Box width={240} alignSelf="center" marginBottom={0.5}>
+            <Stack
+                direction="row"
+                justifyContent="center"
+                alignItems="center"
+                spacing={1}
+            >
+                <Slider
+                    size="small"
+                    value={fieldValue}
+                    valueLabelDisplay="auto"
+                    aria-labelledby={`${label}-slider`}
+                    min={min}
+                    max={max}
+                    onChange={(e: any) => {
+                        setFieldValue(e.target.value);
+                    }}
+                />
+                <Box width={70}>
+                    <OutlinedInput
+                        value={fieldValue}
+                        size="small"
+                        onChange={(e: any) => {
+                            const newValue: number = Number(e.target.value);
+                            setFieldValue(
+                                newValue < max
+                                    ? newValue > min
+                                        ? newValue
+                                        : min
+                                    : max
+                            );
+                        }}
+                        inputProps={{
+                            step: step,
+                            min: min,
+                            max: max,
+                            type: 'number',
+                            'aria-labelledby': `${label}-slider`,
+                            style: { fontSize: '0.75rem', padding: '0.25rem' }
+                        }}
+                    />
+                </Box>
+            </Stack>
+        </Box>
+    );
+};

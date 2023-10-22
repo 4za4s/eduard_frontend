@@ -9,9 +9,9 @@
 
 # Recommanded Git Packages
 
-- prettier
-- git graph
-- git blame
+-   prettier
+-   git graph
+-   git blame
 
 # Everything below here is generator README
 
