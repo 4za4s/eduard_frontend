@@ -36,6 +36,7 @@ export const api: Function = async (
     token: string,
     body: { key: string; value: string }
 ): Promise<Response> => {
+    // Build the request
     const requestOptions = {
         method: method,
         headers: {
@@ -45,14 +46,21 @@ export const api: Function = async (
         ...(method == 'POST' && { body: JSON.stringify(body) })
     };
 
-    const response = await fetch(
-        'http://' + ServerDomain + ':8000/api/' + location,
-        requestOptions
-    ).then((res: Response) => {
-        return res;
-    });
+    try {
+        // Send the request
+        const response = await fetch(
+            'http://' + ServerDomain + ':8000/api/' + location,
+            requestOptions
+        ).then((res: Response) => {
+            return res;
+        });
 
-    return response;
+        return response;
+    } catch (error) {
+        // Return an error response if the request fails
+        const response: Response = Response.error();
+        return response;
+    }
 };
 
 export const stripePublishableApiKey =

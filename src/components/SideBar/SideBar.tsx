@@ -36,11 +36,13 @@ async function generateMap(
     token: any,
     alertOpen: (severity: string, text: string) => void
 ) {
+    // check if area is selected
     if (!selectedArea) return;
 
-    //api call to generate map, get link to relief
+    // call api to download selected region if not already downloaded
     if (mapUrl == '' || filename == '') {
         const map_data = await api('download_map/', 'POST', token, {
+            // Bounds of the region selected
             south: selectedArea._southWest.lat,
             north: selectedArea._northEast.lat,
             west: selectedArea._southWest.lng,
@@ -55,6 +57,7 @@ async function generateMap(
                 return { filename: '' };
             }
         });
+        // Store the filename of the downloaded map for future use
         setDetails({
             ...mapDetails,
             filename: map_data.filename
@@ -62,9 +65,12 @@ async function generateMap(
         filename = map_data.filename;
     }
 
+    // call api to generate map
     if (filename) {
         const relief_map = await api('generate_map/', 'POST', token, {
+            // Map file
             map_name: filename,
+            // NN parameters
             macroDisplayedValue: mapDetails.generalization.macro,
             microDisplayedValue: mapDetails.generalization.micro,
             illuminationDisplayedValue: mapDetails.Illumination,
@@ -88,6 +94,7 @@ async function generateMap(
             }
         });
 
+        // add the link to the generated map to the
         addReliefMap(relief_map.url);
     }
 

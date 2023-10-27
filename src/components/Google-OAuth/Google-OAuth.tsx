@@ -10,27 +10,37 @@ export const Login: React.FC = (): React.JSX.Element => {
     const navigate = useNavigate();
 
     const onSuccess = async (res: any) => {
+        // Call api with the tokenId from google
         const { token } = await api('api-login/', 'POST', undefined, {
             token: res.tokenId
         }).then((res: Response) => res.json());
 
-        const { credits, ot_token } = await api(
-            'profile/',
-            'GET',
-            token,
-            {}
-        ).then((res: Response) => res.json());
+        // If token is returned from backend get profile details
+        if (token) {
+            const { credits, ot_token } = await api(
+                'profile/',
+                'GET',
+                token,
+                {}
+            ).then((res: Response) => res.json());
 
-        dispatch(
-            setCredential({
-                Name: res.profileObj.name,
-                Image: res.profileObj.imageUrl,
-                token
-            })
-        );
-        dispatch(setUserDetails({ EduardCoin: credits, OT_apiKey: ot_token }));
-
-        navigate('/map');
+            // Store the details on the page
+            dispatch(
+                setCredential({
+                    Name: res.profileObj.name,
+                    Image: res.profileObj.imageUrl,
+                    token
+                })
+            );
+            dispatch(
+                setUserDetails({ EduardCoin: credits, OT_apiKey: ot_token })
+            );
+            // Navigate to the map page
+            navigate('/map');
+        } else {
+            // Login fail navigate to demo page
+            navigate('/demo');
+        }
     };
 
     const onFailure = (res: any) => {
