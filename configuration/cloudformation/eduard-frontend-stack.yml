@@ -1,3 +1,4 @@
+# need to replace %%%SSH PUBLIC KEY HERE%%% with your public key so you can ssh to instance
 AWSTemplateFormatVersion: '2010-09-09'
 Description: 'Eduard front end stack definition'
 
@@ -276,8 +277,8 @@ Resources:
                     export LINUX_USERS="root,ubuntu,eduard"
 
                     #Anupa
-                    add_line_to_user_file "${!LINUX_USERS}" ".ssh/authorized_keys" "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC+GtCoxKE/IuWN2aRnlDxcN67lFVn5tfttZ0G+i8Y9zNzzsbEjB3QN1Q4EZ0/AjLu5SqUJVYj3eHsrdd7VBmdZLQR9E1pKtTHRA8TEk9jRjf11TNXAuL40rKqlXz+bfKCwTh+3HeJoO8PeTCahLdyOFx3BniD7NCNT9v0dU8ZsjU+ub7JnXXRzu4df2nINOuUIYeGrLsIJ/3dJD7F7VMHaey1Gvy3LWmJ3EJFzVRpsTUVtVzsP2GMd0ukMGPWjq9Ltjn7Oxwa5x8nfzPDHA4Uk2df+ymmzpvm5GSKdH6C2WvOARWSPVvCYjsZPNPN8CWF0KAhY15iSvU2GUi2gl6TBAVnaqt5ddoHYPpsRHCFICr3yex2j1tkM/65dnwkF9tzT3zGBfv12KF8ubWkWSqy7YKVlsJm2C9k8kNqCsAkR7hW/UXIixiOG2YG88ZWOjrqLibdRtPhvxY1SMQ4Tko4FdsB9V9d8eepIWPShiPZkHloP00ehaan68vMUx67aO3U= anupa@Anupa-Seneviratne-Desktop"
-                    add_line_to_user_file "${!LINUX_USERS}" ".ssh/authorized_keys" "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDp3laDPy8B3aSw+9PfiZ/57W+KcPYlDS4b45z9YbXm/8YVPkqgyezb22EMoy1FbAWQwsYyB8//DUd4TDdzAlCwTWKabIkZ5UawXUxnCtYtLy9zS6/Z1m4d7Bx2xuHqfGQjuOTEvh40sn3AOx5MYx7XV4V4XR8sLkaE316UPYZv4fYtdReC08iBbX/+kVN1OyZbOfgH9VyBYZkWAvVvCK1a67Z9yaBYuL1qRRD4Jzbzyy9zl0qQsO0F9SnzVwGBGQptqR7bLQgo/yM/jKJmSKG0KXkKygGNyDoz6VlIvTangZWrPCyR4XZY7YBDFgVAvR+kDGY4pQAuGU8Sv/2eS4wqeGjDtAyDsayI1rMVv8In2GsPKmmWlrSN1cvzzpeu3NgfeKmhyTL33YOoRSazh2KuDSCB7B30E/ta8WFor6cxd5WazUCk5c6MB8ASt00cS2fQFsxp74POF/ACN4H1CksK0gcsmXiz6Pd/c7WB5F/hm0mhHCWPvxLgO9bNJjrLwVU= anupa seneviratne@DESKTOP-L15G32C"
+                    add_line_to_user_file "${!LINUX_USERS}" ".ssh/authorized_keys" "%%%SSH PUBLIC KEY HERE%%%"
+                    add_line_to_user_file "${!LINUX_USERS}" ".ssh/authorized_keys" "%%%SSH PUBLIC KEY HERE%%%"
 
                     sed -i "s/#\$nrconf{kernelhints} = -1;/\$nrconf{kernelhints} = -1;/g" /etc/needrestart/needrestart.conf
                     sed -i "s/#\$nrconf{restart} = 'i';/\$nrconf{restart} = 'a';/g" /etc/needrestart/needrestart.conf
